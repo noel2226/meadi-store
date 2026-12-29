@@ -1,6 +1,8 @@
 """Password login and bearer authentication for the shared API."""
 
+import base64
 import hashlib
+import hmac
 import re
 import secrets
 from datetime import UTC, datetime, timedelta
@@ -8,13 +10,15 @@ from functools import cache
 from typing import Annotated, Literal, NamedTuple
 
 import click
-from apiflask import HTTPTokenAuth
+from apiflask import HTTPTokenAuth, abort
 from email_validator import EmailNotValidError, validate_email
+from flask import request
 from flask.cli import with_appcontext
 from pydantic import AfterValidator, Field, SecretStr
 from sqlalchemy import delete, or_, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlmodel import col, select
+from werkzeug.datastructures import Authorization
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.core.config import Settings
@@ -26,9 +30,56 @@ SESSION_LIFETIME = timedelta(hours=1)
 LOCK_DURATION = timedelta(minutes=15)
 MAX_FAILURES = 5
 PASSWORD_METHOD = "scrypt:32768:8:3"
-bearer_auth = HTTPTokenAuth(description="A session token issued by POST /api/auth/login.")
 MIN_PASSWORD_LENGTH = 15
 MAX_PASSWORD_LENGTH = 128
+SESSION_COOKIE_NAME = "meadi_session"
+CSRF_COOKIE_NAME = "meadi_csrf"
+CSRF_PURPOSE = b"meadi-store:csrf-v1"
+CSRF_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+
+
+class CookieTokenAuth(HTTPTokenAuth):
+    """HTTPTokenAuth that reads the session token from an HttpOnly cookie.
+
+    The cookie carries the same opaque session token that the
+    Authorization: Bearer header carried before; the header remains accepted
+    for backward compatibility. When both are present, the cookie wins. All
+    verification, role checks and revocation stay shared through the base
+    class.
+    """
+
+    def get_auth(self):
+        token = request.cookies.get(SESSION_COOKIE_NAME)
+        if token:
+            auth = Authorization(self.scheme)
+            auth.token = token
+            # Records the authentication source so authenticate() can apply
+            # CSRF validation only to cookie-authenticated requests.
+            auth.source = "cookie"
+            return auth
+        return super().get_auth()
+
+    def authenticate(self, auth, stored_password=None):
+        user = super().authenticate(auth, stored_password)
+        if not user:
+            return user
+        # Cookie-authenticated state-changing requests must prove they are
+        # same-origin: both the meadi_csrf cookie and the X-CSRF-Token header
+        # must be the session-bound derivation of this session token. The
+        # deterministic construction makes any two valid values identical,
+        # and verify_csrf_token() compares them in constant time. Bearer-only
+        # requests (no session cookie) keep their backward-compatible path.
+        if getattr(auth, "source", None) == "cookie" and request.method in CSRF_METHODS:
+            session_token = getattr(auth, "token", None)
+            csrf_cookie = request.cookies.get(CSRF_COOKIE_NAME, "")
+            csrf_header = request.headers.get("X-CSRF-Token", "")
+            if not (verify_csrf_token(session_token, csrf_cookie)
+                    and verify_csrf_token(session_token, csrf_header)):
+                abort(403, "A valid CSRF token is required.")
+        return user
+
+
+bearer_auth = CookieTokenAuth(description="A session token issued by POST /api/auth/login.")
 
 
 def normalized_email(value: str) -> str:
@@ -64,6 +115,36 @@ def _dummy_hash() -> str:
 
 def _digest(token: str) -> str:
     return hashlib.sha256(token.encode("ascii")).hexdigest()
+
+
+def issue_csrf_token(session_token: str) -> str:
+    """Derive a URL-safe CSRF token cryptographically bound to one session.
+
+    The session token itself is the HMAC-SHA256 key, so the CSRF token is a
+    keyed function of a fixed purpose separator. Nothing is stored anywhere:
+    the same construction recomputes the expected value from the session
+    token that arrives with the request (in the HttpOnly cookie or the
+    backward-compatible bearer header). The session token is a 256-bit
+    secret, so the derived value reveals nothing about it, and a CSRF token
+    issued for one session can never be valid for another.
+    """
+    digest = hmac.new(session_token.encode("ascii"), CSRF_PURPOSE, hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
+
+
+def verify_csrf_token(session_token: str, presented_token: str) -> bool:
+    """Reject any CSRF token that was not derived from this session token.
+
+    Malformed input — missing, non-string, wrong length, or characters
+    outside the URL-safe alphabet — is rejected before the constant-time
+    comparison, and never raises.
+    """
+    if not isinstance(presented_token, str):
+        return False
+    if re.fullmatch(r"[A-Za-z0-9_-]{43}", presented_token) is None:
+        return False
+    expected = issue_csrf_token(session_token)
+    return secrets.compare_digest(expected, presented_token)
 
 
 def issue_token(email: str, password: str) -> str | None:

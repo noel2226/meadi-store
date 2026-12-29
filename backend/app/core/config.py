@@ -8,6 +8,9 @@ from sqlalchemy import make_url
 from sqlalchemy.exc import ArgumentError
 
 
+DEFAULT_BOOK_COVER_DIR = Path(__file__).resolve().parents[2] / "uploads" / "book-covers"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=Path(__file__).resolve().parents[2] / ".env",
@@ -17,6 +20,7 @@ class Settings(BaseSettings):
     )
 
     database_url: str = Field(repr=False)
+    book_cover_dir: Path = DEFAULT_BOOK_COVER_DIR
     app_env: Literal["development", "production"] = "production"
     cors_origins: list[str] = Field(default_factory=lambda data: (
         ["http://localhost:3000"] if data["app_env"] == "development" else ["https://meadistore.com"]

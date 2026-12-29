@@ -84,7 +84,11 @@ def test_invalid_create(admin_client, book, invalid):
     assert admin_client.get("/api/books").json == []
 
 
-@pytest.mark.parametrize("changes", [{"stock_quantity": 9}, {"is_active": True}])
+@pytest.mark.parametrize("changes", [
+    {"stock_quantity": 9}, {"is_active": True}, {"slug": "ግጥሚ-2"},
+    {"category": "history"}, {"book_format": "physical"}, {"pages": 1}, {"pages": None},
+    {"cover_image_url": "https://example.org/new.jpg"}, {"cover_image_url": None}, {},
+])
 def test_single_field_patch_preserves_entire_book(admin_client, changes):
     # Distinct values make accidental use of creation defaults or examples visible.
     created = admin_client.post("/api/books", json={
@@ -108,11 +112,34 @@ def test_single_field_patch_preserves_entire_book(admin_client, changes):
 def test_partial_update_validation(admin_client, book):
     record = admin_client.post("/api/books", json=book).json
     for changes in (
-        {"title_ti": None}, {"stock_quantity": -1}, {"slug": "new-name"},
+        {"title_ti": None}, {"stock_quantity": -1}, {"slug": "two/parts"}, {"slug": ""},
+        {"slug": None}, {"slug": "s" * 192}, {"category": None}, {"category": ""},
+        {"category": "c" * 101}, {"book_format": None}, {"book_format": "audio"},
+        {"pages": 0}, {"pages": 2147483648}, {"cover_image_url": "x" * 2049},
+        {"id": 123}, {"created_at": "2020-01-01T00:00:00Z"},
         {"stock_quantity": 9, "price_usd": "1.999"},
     ):
         assert admin_client.patch(f"/api/books/{record['id']}", json=changes).status_code == 422
     assert admin_client.get("/api/books/" + book["slug"]).json == record
+
+
+def test_patch_slug_conflict_is_atomic_and_rename_moves_public_lookup(admin_client, book):
+    original = admin_client.post("/api/books", json=book).json
+    reserved = admin_client.post("/api/books", json=book | {"slug": "reserved", "is_active": False}).json
+    item = f"/api/books/{original['id']}"
+
+    conflict = admin_client.patch(item, json={"slug": reserved["slug"], "stock_quantity": 0})
+    assert conflict.status_code == 409
+    assert conflict.json["detail"] == "Book slug already exists"
+    assert admin_client.get("/api/admin/books").json == [original, reserved]
+
+    unchanged = admin_client.patch(item, json={"slug": original["slug"]})
+    assert unchanged.status_code == 200 and unchanged.json == original
+    changes = {"slug": "new-name", "category": "poetry", "price_usd": "9.50"}
+    renamed = admin_client.patch(item, json=changes)
+    assert renamed.status_code == 200 and renamed.json == original | changes
+    assert admin_client.get("/api/books/" + original["slug"]).status_code == 404
+    assert admin_client.get("/api/books/new-name").json == renamed.json
 
 
 def test_write_requires_json_content_type(admin_client):

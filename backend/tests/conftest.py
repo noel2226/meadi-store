@@ -13,9 +13,12 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 from sqlalchemy.pool import StaticPool
+from sqlmodel import Session
 
 from app import create_app
+from app.core.auth import hash_password
 from app.core.config import Settings
+from app.models.identity import Account
 
 
 @pytest.fixture
@@ -39,20 +42,18 @@ def client(app_factory):
 
 
 @pytest.fixture
-def provision_user():
-    """Provision through the operator CLI and sign in through the public API."""
+def provision_user(engine):
+    """Seed a verified test account and obtain a bearer token via real login."""
     def provision(client, email, role="customer"):
         if "@" not in email:
             email = f"{email}@example.org"
         password = secrets.token_urlsafe(24)
-        runner = client.application.test_cli_runner()
-        result = runner.invoke(
-            args=["create-user", email, "--role", role],
-            input=f"{password}\n{password}\n",
-        )
-        assert result.exit_code == 0, result.output
-        assert password not in result.output
-        response = client.post("/api/auth/login", json={"email": email, "password": password})
+        with Session(engine) as session:
+            session.add(Account(email=email, role=role, email_verified=True, password_hash=hash_password(password)))
+            session.commit()
+        # Keep login cookies off the caller so its explicit bearer (or anonymous) requests stay independent.
+        login_client = client.application.test_client(use_cookies=False)
+        response = login_client.post("/api/auth/login", json={"email": email, "password": password})
         assert response.status_code == 200, response.text
         assert response.json["token_type"].lower() == "bearer" and response.json["expires_in"] > 0
         assert response.cache_control.no_store

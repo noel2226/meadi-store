@@ -36,19 +36,30 @@ def active_book_by_slug(session: Session, slug: str) -> Book | None:
     return session.exec(statement).one_or_none()
 
 
-def create_book(session: Session, payload: BookCreate) -> Book:
-    book = Book.model_validate(payload)
-    session.add(book)
+def _commit_book(session: Session, book: Book) -> Book:
+    # Rollback expires the instance, so capture the proposed slug before writing.
+    slug, book_id = book.slug, book.id
     try:
         session.commit()
     except IntegrityError as exc:
         session.rollback()
-        existing_id = session.exec(select(Book.id).where(Book.slug == payload.slug)).first()
-        if existing_id is not None:
-            raise DuplicateSlugError(payload.slug) from exc
+        diag = getattr(exc.orig, "diag", None)
+        if diag is not None:  # PostgreSQL reports the exact constraint, even for concurrent writes.
+            if diag.constraint_name == "uq_book_slug":
+                raise DuplicateSlugError(slug) from exc
+        else:
+            existing_id = session.exec(select(Book.id).where(Book.slug == slug)).first()
+            if existing_id is not None and existing_id != book_id:
+                raise DuplicateSlugError(slug) from exc
         raise
     session.refresh(book)
     return book
+
+
+def create_book(session: Session, payload: BookCreate) -> Book:
+    book = Book.model_validate(payload)
+    session.add(book)
+    return _commit_book(session, book)
 
 
 def update_book(session: Session, book_id: int, payload: BookUpdate) -> Book | None:
@@ -56,9 +67,7 @@ def update_book(session: Session, book_id: int, payload: BookUpdate) -> Book | N
     if book is None:
         return None
     book.sqlmodel_update(payload.model_dump(exclude_unset=True))
-    session.commit()
-    session.refresh(book)
-    return book
+    return _commit_book(session, book)
 
 
 def delete_book(session: Session, book_id: int) -> bool:

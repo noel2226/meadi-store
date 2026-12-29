@@ -19,21 +19,35 @@ def init_cors(app: APIFlask, settings: Settings) -> None:
             response.vary.add("Origin")
         return response
 
-    # Flask applies after_request handlers in reverse order. The dashboard policy
-    # is evaluated first, including for OPTIONS on shared catalog URLs.
+    # Public catalog reads: anonymous, no credentials involved.
     CORS(
         app, resources={
             r"^/api/(?:health|books(?:/[^/]+)?)$": {"methods": ["GET", "HEAD"], "allow_headers": []},
-            r"^/api/auth/(?:register|login|password-reset/request|password-reset/confirm)$": {
-                "methods": ["POST"], "allow_headers": ["Content-Type"],
-            },
-            r"^/api/auth/logout$": {"methods": ["POST"], "allow_headers": ["Authorization", "Content-Type"]},
         },
         origins=exact_origins(settings.cors_origins), always_send=False, intercept_exceptions=False,
     )
+    # Authentication endpoints: credentialed so the HttpOnly session cookie can
+    # be set and sent back. Origins stay exact — credentials are never combined
+    # with wildcards. X-CSRF-Token precedes the CSRF protection phase.
+    CORS(
+        app, resources={
+            r"^/api/auth/(?:register|login|password-reset/request|password-reset/confirm)$": {
+                "methods": ["POST"], "allow_headers": ["Content-Type"],
+            },
+            r"^/api/auth/logout$": {
+                "methods": ["POST"], "allow_headers": ["Authorization", "Content-Type", "X-CSRF-Token"],
+            },
+            r"^/api/auth/session$": {"methods": ["GET"], "allow_headers": []},
+        },
+        origins=exact_origins(settings.cors_origins), supports_credentials=True,
+        always_send=False, intercept_exceptions=False,
+    )
+    # Dashboard policy, evaluated first by Flask's reverse handler order.
+    # Credentials flow for the session cookie during cross-origin development;
+    # the production admin origin list stays empty by default.
     CORS(
         app, resources=r"^/api/.*$", origins=exact_origins(settings.admin_cors_origins),
         methods=["GET", "HEAD", "POST", "PATCH", "DELETE"],
-        allow_headers=["Authorization", "Content-Type"], always_send=False,
-        intercept_exceptions=False,
+        allow_headers=["Authorization", "Content-Type", "X-CSRF-Token"],
+        supports_credentials=True, always_send=False, intercept_exceptions=False,
     )

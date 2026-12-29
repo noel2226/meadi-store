@@ -3,7 +3,10 @@ from datetime import datetime
 from pydantic import MISSING, BaseModel, ConfigDict
 from sqlmodel import SQLModel
 
-from app.models.book import BookBase, Description, Price, Quantity, TitleOrName
+from app.models.book import (
+    BookBase, BookFormat, Category, Description, OptionalCoverURL, PageCount,
+    Price, Quantity, Slug, TitleOrName,
+)
 
 
 class BookQuery(BaseModel):
@@ -44,6 +47,11 @@ class BookCreate(BookBase):
 class BookUpdate(SQLModel):
     model_config = ConfigDict(extra="forbid")
 
+    slug: Slug | MISSING = MISSING
+    category: Category | MISSING = MISSING
+    book_format: BookFormat | MISSING = MISSING
+    pages: PageCount | None | MISSING = MISSING
+    cover_image_url: OptionalCoverURL | MISSING = MISSING
     title_en: TitleOrName | MISSING = MISSING
     title_ti: TitleOrName | MISSING = MISSING
     author_en: TitleOrName | MISSING = MISSING

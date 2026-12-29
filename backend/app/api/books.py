@@ -75,10 +75,13 @@ def create_book(json_data: BookCreate):
 @admin_bp.patch("/books/<int:identifier>")
 @admin_bp.input(BookUpdate, example={"stock_quantity": 9})
 @admin_bp.output(BookRead)
-@admin_bp.doc(responses=[401, 403, 404, 415, 503])
+@admin_bp.doc(responses=[401, 403, 404, 409, 415, 503])
 def update_book(identifier: int, json_data: BookUpdate):
     """Update only the supplied fields of a book identified by its numeric ID."""
-    book = books.update_book(get_session(), identifier, json_data)
+    try:
+        book = books.update_book(get_session(), identifier, json_data)
+    except books.DuplicateSlugError:
+        abort(409, "Book slug already exists")
     if book is None:
         abort(404, "Book not found")
     return BookRead.model_validate(book)
