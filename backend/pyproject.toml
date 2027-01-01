@@ -1,12 +1,25 @@
 [project]
 name = "meadi-store-backend"
 version = "0.1.0"
-requires-python = ">=3.14"
+requires-python = ">=3.12,<3.13"
 dependencies = [
-    "cryptography>=51.0.1",
-    "fastapi[standard]>=0.168.1",
+    "alembic>=1.16,<2",
+    "apiflask>=3.0",
+    "email-validator>=2.0,<3",
+    "flask>=3.1",
+    "flask-cors>=6.0",
+    "pillow>=13.0.0",
+    "psycopg[binary]>=3.2,<4",
+    "pydantic>=2.14",
     "pydantic-settings>=2.16.4",
-    "pymysql>=1.2.4",
+    "sqlalchemy>=2.0",
     "sqlmodel>=0.0.50",
-    "uvicorn>=0.58.0",
+    "werkzeug>=3.1",
 ]
+
+[dependency-groups]
+dev = ["pytest>=9"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

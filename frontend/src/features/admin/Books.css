@@ -1,0 +1,228 @@
+.book-management {
+  max-width: 90rem;
+}
+
+.book-cover-preview,
+.book-cover-thumb {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: 14rem;
+  object-fit: contain;
+}
+
+.book-cover-thumb {
+  max-height: 4rem;
+  margin-bottom: .4rem;
+}
+
+.book-heading,
+.book-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+}
+
+.book-heading {
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.book-heading h2 {
+  margin: 0;
+  font-family: var(--admin-font-serif);
+  font-size: 1.7rem;
+}
+
+.book-panel {
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  background: var(--admin-surface);
+  box-shadow: var(--admin-shadow);
+}
+
+.book-management :is(input, select, textarea, button) {
+  font: inherit;
+}
+
+.book-management :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  padding: .55rem .7rem;
+  border: 1px solid #b7b5af;
+  border-radius: 5px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+}
+
+.book-management textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.book-management :is(input, select, textarea, button, [tabindex]):focus-visible {
+  outline: 2px solid #795436;
+  outline-offset: 2px;
+}
+
+.book-management :is(input, select, textarea):disabled,
+.book-management input[readonly] {
+  background: var(--admin-workspace-bg);
+  color: var(--admin-text-muted);
+}
+
+.book-management button {
+  padding: .45rem .8rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 5px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  cursor: pointer;
+}
+
+.book-management button:where(:hover:enabled) {
+  border-color: var(--admin-accent);
+  background: var(--admin-accent-soft);
+}
+
+.book-management button.book-primary {
+  background: var(--admin-sidebar-bg);
+  color: #fff;
+}
+
+.book-management button.book-danger {
+  background: #893d35;
+  color: #fff;
+}
+
+.book-management button:is(.book-primary, .book-danger):hover:enabled {
+  filter: brightness(1.15);
+}
+
+.book-management button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.book-success,
+.book-error {
+  padding: .65rem .9rem;
+  border-inline-start: 3px solid;
+  overflow-wrap: anywhere;
+}
+
+.book-success {
+  background: #e7f1eb;
+  color: #23523a;
+}
+
+.book-error {
+  background: #fbedea;
+  color: #832f24;
+}
+
+.book-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.book-field {
+  display: grid;
+  align-content: start;
+  gap: .35rem;
+  min-width: 0;
+}
+
+.book-form fieldset {
+  min-width: 0;
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+}
+
+.book-form legend {
+  padding: 0 .35rem;
+  font-weight: 600;
+}
+
+.book-operation {
+  max-width: 40rem;
+}
+
+.book-operation h3 {
+  margin-top: 0;
+}
+
+.book-operation h3 span {
+  display: block;
+  font-weight: normal;
+}
+
+.book-operation .book-actions {
+  margin-top: 1.25rem;
+}
+
+.book-filters {
+  display: grid;
+  grid-template-columns: minmax(12rem, 2fr) repeat(2, minmax(8rem, 1fr)) auto;
+  gap: .8rem;
+  align-items: end;
+  margin-bottom: 1.2rem;
+}
+
+.book-management .admin-books-table {
+  min-width: 58rem;
+}
+
+.book-secondary-line {
+  display: block;
+  margin-top: .15rem;
+  font-weight: normal;
+  color: var(--admin-text-muted);
+}
+
+.book-stock-low,
+.book-stock-out {
+  display: inline-block;
+  border-radius: .3rem;
+  padding: .1rem .4rem;
+  font-size: .8rem;
+  white-space: nowrap;
+}
+
+.book-stock-low { background: #f8ebce; color: #69480d; }
+.book-stock-out { background: #f8e1db; color: #852d26; }
+
+.book-row-actions {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: .35rem;
+}
+
+.book-row-actions button {
+  padding: .25rem .5rem;
+}
+
+.book-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2rem;
+  margin: 1.5rem 0;
+}
+
+.book-detail-grid dt { color: var(--admin-text-muted); }
+.book-detail-grid dd { margin: .2rem 0 0; overflow-wrap: anywhere; }
+.book-description { white-space: pre-wrap; }
+
+@media (max-width: 640px) {
+  .book-fields,
+  .book-filters,
+  .book-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

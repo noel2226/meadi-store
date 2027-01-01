@@ -1,0 +1,64 @@
+import re
+
+from apiflask import APIBlueprint, abort
+from flask import current_app, request, send_from_directory, url_for
+from werkzeug.exceptions import RequestEntityTooLarge
+
+from app.core.auth import bearer_auth
+from app.services.image_service import ImageValidationError, MAX_IMAGE_SIZE, save_book_cover
+
+
+uploads_bp = APIBlueprint("uploads", __name__, tag="Uploads")
+covers_bp = APIBlueprint("covers", __name__)
+COVER_FILENAME = re.compile(r"[0-9a-f]{32}\.(?:jpg|png|webp)")
+
+
+@uploads_bp.before_request
+def limit_upload_size():
+    request.max_content_length = MAX_IMAGE_SIZE + 64 * 1024  # Multipart headers and boundary.
+    request.max_form_parts = 4
+
+
+@uploads_bp.after_request
+def prevent_upload_caching(response):
+    response.cache_control.no_store = True
+    return response
+
+
+@uploads_bp.errorhandler(RequestEntityTooLarge)
+def handle_large_upload(_error):
+    return {"detail": "Image must not exceed 5 MB."}, 413
+
+
+@uploads_bp.post("/uploads/book-covers")
+@uploads_bp.auth_required(bearer_auth, roles=["admin"])
+@uploads_bp.doc(responses=[201, 400, 401, 403, 413, 415, 503])
+def upload_book_cover():
+    """Upload a JPEG, PNG, or WebP cover in the multipart file field."""
+    if request.mimetype != "multipart/form-data":
+        abort(415, "Send the image as multipart/form-data.")
+    files = request.files.getlist("file")
+    if len(files) != 1 or not files[0].filename:
+        abort(400, "Select one cover image.")
+    content = files[0].read(MAX_IMAGE_SIZE + 1)
+    if len(content) > MAX_IMAGE_SIZE:
+        abort(413, "Image must not exceed 5 MB.")
+    try:
+        filename = save_book_cover(content, current_app.config["BOOK_COVER_DIR"])
+    except ImageValidationError as exc:
+        abort(400, str(exc))
+    except OSError:
+        current_app.logger.error("Unable to store book cover.")
+        abort(503, "Could not store the cover image. Please try again.")
+    return {"filename": filename, "url": url_for("covers.book_cover", filename=filename)}, 201
+
+
+@covers_bp.get("/uploads/book-covers/<filename>")
+def book_cover(filename: str):
+    """Serve a generated cover filename without requiring a session."""
+    directory = current_app.config["BOOK_COVER_DIR"]
+    if not COVER_FILENAME.fullmatch(filename) or (directory / filename).is_symlink():
+        abort(404, "Cover not found.")
+    response = send_from_directory(directory, filename, max_age=31536000)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
