@@ -3,7 +3,7 @@ deployment:
   tasks:
     - |
       set -e
-      cd /home/meadisto/repositories/meadi-store-deployment
+      cd /home/meadisto/repositories/meadi-store
       source /home/meadisto/nodevenv/node-build-env/24/bin/activate
       export DEPLOYPATH=/home/meadisto/public_html/
       command -v node >/dev/null || { echo "Node.js is required in the deployment PATH." >&2; exit 1; }
