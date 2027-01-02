@@ -1,8 +1,10 @@
 from datetime import UTC, datetime, timedelta
+from http.cookies import SimpleCookie
 
 from sqlmodel import Session, select
 from werkzeug.security import check_password_hash
 
+from app.core.auth import CSRF_COOKIE_NAME, SESSION_COOKIE_NAME, issue_csrf_token
 from app.models.identity import AccessSession, Account
 
 
@@ -24,16 +26,46 @@ def test_credentials_and_session_lifecycle(client, engine, provision_user):
         stored_tokens = db.exec(select(AccessSession.token_digest)).all()
         assert len(stored_tokens) == 2 and len(set(stored_tokens)) == 2
         assert {first_token, second_token}.isdisjoint(stored_tokens)
-    logged_out = client.post("/api/auth/logout", headers=bearer(first_token))
+    cookies = SimpleCookie()
+    for header in new_session.headers.getlist("Set-Cookie"):
+        cookies.load(header)
+    csrf_token = cookies[CSRF_COOKIE_NAME].value
+    assert cookies[SESSION_COOKIE_NAME].value == second_token
+    assert csrf_token == issue_csrf_token(second_token)
+    # The cookie takes precedence over the different Bearer token. Both the
+    # CSRF cookie and its matching header are required to revoke this session.
+    assert client.post("/api/auth/logout", headers=bearer(first_token)).status_code == 403
+    logged_out = client.post("/api/auth/logout", headers={
+        **bearer(first_token), "X-CSRF-Token": csrf_token,
+    })
     assert logged_out.status_code == 204
-    assert client.get("/api/admin/books", headers=bearer(first_token)).status_code == 401
-    assert client.get("/api/admin/books", headers=bearer(second_token)).status_code == 200
+    assert client.get("/api/admin/books", headers=bearer(second_token)).status_code == 401
+    assert client.get("/api/admin/books", headers=bearer(first_token)).status_code == 200
     with Session(engine) as db:
         remaining = db.exec(select(AccessSession)).one()
         remaining.expires_at = datetime.now(UTC) - timedelta(seconds=1)
         db.commit()
-    assert client.get("/api/admin/books", headers=bearer(second_token)).status_code == 401
+    assert client.get("/api/admin/books", headers=bearer(first_token)).status_code == 401
     assert client.post("/api/auth/logout").status_code == 401
+
+
+def test_cookie_logout_rejects_missing_or_wrong_csrf(client, provision_user):
+    password, bearer_token = provision_user(client, "csrf-admin", "admin")
+    bearer_client = client.application.test_client(use_cookies=False)
+    assert bearer_client.get("/api/admin/books", headers=bearer(bearer_token)).status_code == 200
+    login = client.post("/api/auth/login", json={
+        "email": "csrf-admin@example.org", "password": password,
+    })
+    assert login.status_code == 200
+    cookie_token = login.json["access_token"]
+    assert client.post("/api/auth/logout").status_code == 403
+    assert client.post("/api/auth/logout", headers={"X-CSRF-Token": "invalid"}).status_code == 403
+    assert client.get("/api/auth/session").status_code == 204
+    assert client.post("/api/auth/logout", headers={
+        "X-CSRF-Token": issue_csrf_token(cookie_token),
+    }).status_code == 204
+    assert bearer_client.get("/api/admin/books", headers=bearer(cookie_token)).status_code == 401
+    assert bearer_client.get("/api/admin/books", headers=bearer(bearer_token)).status_code == 200
 
 
 def test_existing_token_observes_current_role_and_active_status(client, engine, provision_user):
@@ -93,10 +125,24 @@ def test_public_registration_and_normalized_unique_email(client, engine):
     with Session(engine) as db:
         account = db.exec(select(Account)).one()
         assert account.email == "reader@example.org" and account.role == "customer"
+        assert account.email_verified is False
         assert check_password_hash(account.password_hash, password)
     logged_in = client.post("/api/auth/login", json=first)
+    assert logged_in.status_code == 401
+    assert not any(SESSION_COOKIE_NAME in header for header in logged_in.headers.getlist("Set-Cookie"))
+    assert client.get("/api/auth/session").status_code == 401
+    with Session(engine) as db:
+        assert db.exec(select(AccessSession)).all() == []
+
+
+def test_verified_customer_can_log_in_but_not_administer(client, provision_user):
+    password, _ = provision_user(client, "verified-reader@example.org")
+    logged_in = client.post("/api/auth/login", json={
+        "email": "verified-reader@example.org", "password": password,
+    })
     assert logged_in.status_code == 200
-    assert client.get("/api/admin/books", headers=bearer(logged_in.json["access_token"])).status_code == 403
+    assert any(SESSION_COOKIE_NAME in header for header in logged_in.headers.getlist("Set-Cookie"))
+    assert client.get("/api/admin/books").status_code == 403
 
 
 def test_registration_rejects_admin_role_and_invalid_credentials(client, engine):

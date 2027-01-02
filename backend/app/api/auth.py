@@ -1,10 +1,15 @@
 from typing import Literal
 
+import click
 from apiflask import APIBlueprint, abort
 from flask import current_app, g, request
+from flask.cli import with_appcontext
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.recovery import recovery_bp
+from app.schemas.customer import Name, Phone
+from app.core.verification import confirm_email_verification, request_email_verification, send_pending_verifications
 from app.core.auth import (
     CSRF_COOKIE_NAME, MAX_PASSWORD_LENGTH, SESSION_COOKIE_NAME, SESSION_LIFETIME,
     AccountEmail, NewPassword, bearer_auth, create_account, issue_csrf_token,
@@ -24,10 +29,14 @@ class LoginRequest(BaseModel):
 
 class RegisterRequest(LoginRequest):
     password: NewPassword
+    first_name: Name | None = None
+    last_name: Name | None = None
+    phone: Phone | None = None
 
 
 class RegistrationResponse(BaseModel):
     message: str
+    verification_available: bool = False
 
 
 class TokenResponse(BaseModel):
@@ -117,8 +126,56 @@ def login(json_data: LoginRequest):
 @auth_bp.output(RegistrationResponse, status_code=202)
 def register(json_data: RegisterRequest):
     """Register a customer. Existing accounts receive the same acknowledgement."""
-    create_account(json_data.email, json_data.password.get_secret_value(), role="customer")
-    return RegistrationResponse(message="Registration request received.")
+    available = current_app.extensions["meadi_settings"].recovery_configured
+    created = create_account(json_data.email, json_data.password.get_secret_value(), role="customer",
+                             first_name=json_data.first_name, last_name=json_data.last_name,
+                             phone=json_data.phone)
+    if created and available:
+        request_email_verification(json_data.email, request.remote_addr or "unknown")
+    return RegistrationResponse(message="Registration request received.", verification_available=available)
+
+
+class VerificationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    email: AccountEmail
+
+
+class VerificationConfirmation(VerificationRequest):
+    code: SecretStr = Field(min_length=1, max_length=128)
+
+
+@auth_bp.post("/verify-email/request")
+@auth_bp.input(VerificationRequest)
+@auth_bp.output(RegistrationResponse, status_code=202)
+def resend_verification(json_data: VerificationRequest):
+    if not current_app.extensions["meadi_settings"].recovery_configured:
+        abort(503, "Email verification is temporarily unavailable.")
+    request_email_verification(json_data.email, request.remote_addr or "unknown")
+    return RegistrationResponse(message="If eligible, a verification email will be sent.", verification_available=True)
+
+
+@auth_bp.post("/verify-email/confirm")
+@auth_bp.input(VerificationConfirmation)
+@auth_bp.output({}, status_code=204)
+def verify_email(json_data: VerificationConfirmation):
+    if not confirm_email_verification(json_data.email, json_data.code.get_secret_value()):
+        abort(400, "The verification code is invalid or expired.")
+    return {}
+
+
+@click.command("send-pending-verifications")
+@click.option("--limit", type=click.IntRange(1, 500), default=50, show_default=True)
+@with_appcontext
+def send_pending_verifications_command(limit: int):
+    if not current_app.extensions["meadi_settings"].recovery_configured:
+        raise click.ClickException("Configure SMTP and RESET_CODE_SECRET before sending verification emails.")
+    try:
+        delivered, failed = send_pending_verifications(limit)
+    except SQLAlchemyError:
+        raise click.ClickException("Could not process verification requests.") from None
+    if failed:
+        raise click.ClickException(f"Delivered {delivered} verification emails. {failed} deliveries failed.")
+    click.echo(f"Delivered {delivered} verification emails.")
 
 
 @auth_bp.post("/logout")

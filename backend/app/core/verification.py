@@ -1,4 +1,4 @@
-"""Email verification: queued delivery, source quotas, and one-time codes."""
+"""Email verification with queued delivery, source quotas, and one-time codes."""
 
 import hashlib
 import hmac
@@ -22,36 +22,29 @@ REQUEST_QUOTA_LIMIT = 10
 CONFIRM_QUOTA_LIMIT = 30
 QUOTA_WINDOW = timedelta(hours=1)
 MAX_DELIVERY_ATTEMPTS = 5
-# SMTP operations in app/core/mail.py use 10-second timeouts, well inside
-# this lease. A worker that still misses it is voided by the lease check in
-# _finalize_attempt().
+# SMTP operations in app/core/mail.py use 10-second timeouts (connect,
+# starttls, login and send give a worst case of about 40 seconds), so this
+# lease comfortably outlives the network call it protects. A worker that
+# still misses it is voided by the lease check in _finalize_attempt().
 DELIVERY_LEASE = timedelta(minutes=5)
 DELIVERY_BACKOFF = timedelta(minutes=5)
 STALE_CODE_GRACE = timedelta(hours=1)
 
 
 def _code_digest(settings: Settings, code: str) -> str:
-    """Key the code digest with a verification purpose prefix.
-
-    The RESET_CODE_SECRET keying keeps leaked digests from being brute-forced,
-    and the verify-code: prefix keeps this digest distinct from the
-    password-reset flow, so a reset code can never satisfy a verification row
-    (or vice versa) even if the two eight-digit values coincide.
-    """
+    """Key the code digest with RESET_CODE_SECRET so leaked digests cannot be brute-forced."""
     key = settings.reset_code_secret.get_secret_value().encode("utf-8")
-    return hmac.new(key, f"verify-code:{code}".encode("ascii"), hashlib.sha256).hexdigest()
+    return hmac.new(key, b"verify:" + code.encode("ascii"), hashlib.sha256).hexdigest()
 
 
 def _pending_code(settings: Settings, account_id: int, requested_at: datetime) -> str:
-    """Derive the 8-digit code promised by a queued verification request.
+    """Derive the 8-digit code promised by a queued request.
 
-    The code is a keyed function of the request row with a purpose prefix
-    distinct from password recovery, so every delivery attempt for one
-    request sends the same code and a code from one flow can never satisfy
-    the other. A retry after a crash between SMTP acceptance and the database
-    commit therefore resends the exact code the user already received
-    instead of issuing a replacement that would strand the delivered email.
-    No code is ever stored in the database.
+    The code is a keyed function of the request row, so every delivery attempt
+    for one request sends the same code. A retry after a crash between SMTP
+    acceptance and the database commit therefore resends the exact code the
+    user already received instead of issuing a replacement that would strand
+    the delivered email. No code is ever stored in the database.
     """
     stamp = _utc(requested_at).isoformat()
     payload = f"verify:{account_id}:{stamp}".encode("ascii")
@@ -106,22 +99,19 @@ def _consume_quota(session: Session, key: str, limit: int) -> bool:
 
 
 def request_email_verification(email: str, remote_addr: str) -> None:
-    """Queue a verification code for an active unverified account, or silently do nothing.
+    """Queue a verification code for an unverified customer, or silently do nothing.
 
-    Verified, disabled and unknown addresses share the same acknowledgement,
-    and repeat requests coalesce into the pending or still-valid delivery.
-    Every request counts against the source quota, so a source cannot reserve
-    attempts by probing made-up addresses.
+    Unknown and disabled accounts share the same acknowledgement, and repeat
+    requests coalesce into the pending or still-valid delivery. Every request
+    counts against the source quota, so a source cannot reserve attempts by
+    probing made-up addresses.
     """
     session = get_session()
     if not _consume_quota(session, f"verify-request:{remote_addr}", REQUEST_QUOTA_LIMIT):
         return
     account = session.exec(
-        select(Account).where(
-            Account.email == email,
-            col(Account.is_active).is_(True),
-            col(Account.email_verified).is_(False),
-        )
+        select(Account).where(Account.email == email, Account.role == "customer",
+                              col(Account.is_active).is_(True), col(Account.email_verified).is_(False))
     ).one_or_none()
     if account is None:
         return
@@ -134,9 +124,8 @@ def request_email_verification(email: str, remote_addr: str) -> None:
     if pending is not None:
         if pending.next_delivery_at is not None:
             return  # A delivery is already queued for this account.
-        if pending.expires_at is not None and _utc(pending.expires_at) > now:
-            return  # The account still holds an unexpired code.
-        # The previous code expired unused; reuse the row for a fresh request.
+        # A resend replaces the previously delivered code. An undelivered
+        # request remains queued so repeated requests do not send duplicates.
         pending.requested_at = now
         pending.next_delivery_at = now
         pending.delivery_attempts = 0
@@ -211,7 +200,7 @@ def send_pending_verifications(limit: int) -> tuple[int, int]:
     settings: Settings = current_app.extensions["meadi_settings"]
     session = get_session()
     now = datetime.now(UTC)
-    # Opportunistic cleanup keeps the shared quota table and the queue bounded.
+    # Opportunistic cleanup keeps the quota and queue tables bounded.
     session.execute(delete(ResetRateLimit).where(col(ResetRateLimit.expires_at) <= now))
     session.execute(delete(EmailVerification).where(
         col(EmailVerification.next_delivery_at).is_(None),
@@ -231,10 +220,7 @@ def send_pending_verifications(limit: int) -> tuple[int, int]:
         if reset is None:
             break
         account = session.get(Account, reset.account_id)
-        if (account is None or not account.is_active or account.email is None
-                or account.email_verified):
-            # The address was verified meanwhile, or the account is gone or
-            # disabled: nothing left to send.
+        if account is None or not account.is_active or account.email is None or account.email_verified:
             session.delete(reset)
             session.commit()
             continue
@@ -258,27 +244,21 @@ def send_pending_verifications(limit: int) -> tuple[int, int]:
     return delivered, failed
 
 
-def confirm_email_verification(email: str, code: str, new_password: str, remote_addr: str) -> bool:
-    """Verify an emailed code and transfer the account to the mailbox owner.
+def confirm_email_verification(email: str, code: str, new_password: str | None = None, remote_addr: str = "unknown") -> bool:
+    """Verify an emailed code, optionally set a password, and end every session.
 
-    Returns False for every failure shape — unknown or already-verified
-    account, no or expired code, exhausted attempts, or an exhausted source
-    quota — so responses stay identical and reveal nothing about accounts.
-    The verification row is locked while it is checked, so concurrent confirms
-    serialize instead of undercounting failed attempts or replaying one code.
-    On success the verifier's password replaces the registration placeholder,
-    the address is marked verified, login lockouts are cleared and every
-    existing session ends, all in one transaction. Roles are never touched.
+    Returns False for every failure shape — unknown account, no or expired
+    code, exhausted attempts, or an exhausted source quota — so responses stay
+    identical and reveal nothing about accounts. The reset row is locked while
+    it is checked and consumed, so concurrent confirms serialize instead of
+    undercounting failed attempts or replaying one code.
     """
     session = get_session()
     if not _consume_quota(session, f"verify-confirm:{remote_addr}", CONFIRM_QUOTA_LIMIT):
         return False
     account = session.exec(
-        select(Account).where(
-            Account.email == email,
-            col(Account.is_active).is_(True),
-            col(Account.email_verified).is_(False),
-        )
+        select(Account).where(Account.email == email, Account.role == "customer",
+                              col(Account.is_active).is_(True), col(Account.email_verified).is_(False))
     ).one_or_none()
     if account is None:
         return False
@@ -299,9 +279,8 @@ def confirm_email_verification(email: str, code: str, new_password: str, remote_
         reset.failed_attempts += 1
         session.commit()
         return False
-    # The inbox owner takes the account: their password replaces the
-    # registration placeholder and no pre-existing session survives.
-    account.password_hash = hash_password(new_password)
+    if new_password is not None:
+        account.password_hash = hash_password(new_password)
     account.email_verified = True
     account.failed_attempts = 0
     account.locked_until = None

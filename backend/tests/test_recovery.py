@@ -59,9 +59,18 @@ def test_reset_changes_password_and_revokes_all_old_sessions(client, provision_u
     assert reset.status_code == 204 and reset.cache_control.no_store
     assert confirm(client, email, code).status_code == 400
     assert client.post("/api/auth/login", json=credentials).status_code == 401
+    # The browser still carries the now-revoked session cookie. Its precedence
+    # over Authorization must not be mistaken for invalidating another user.
+    assert client.get("/api/admin/books", headers={
+        "Authorization": f"Bearer {other_account_token}"}).status_code == 401
+    bearer_client = client.application.test_client(use_cookies=False)
     for token in (first, second):
-        assert client.post("/api/auth/logout", headers={"Authorization": f"Bearer {token}"}).status_code == 401
-    assert client.post("/api/auth/logout", headers={"Authorization": f"Bearer {other_account_token}"}).status_code == 204
+        assert bearer_client.post("/api/auth/logout", headers={
+            "Authorization": f"Bearer {token}"}).status_code == 401
+    other_headers = {"Authorization": f"Bearer {other_account_token}"}
+    assert bearer_client.get("/api/admin/books", headers=other_headers).status_code == 403
+    assert bearer_client.post("/api/auth/logout", headers=other_headers).status_code == 204
+    assert bearer_client.get("/api/admin/books", headers=other_headers).status_code == 401
     token = client.post("/api/auth/login", json={"email": email, "password": NEW_PASSWORD}).json["access_token"]
     assert client.get("/api/admin/books", headers={"Authorization": f"Bearer {token}"}).status_code == (
         200 if role == "admin" else 403

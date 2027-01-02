@@ -68,10 +68,12 @@ def test_catalog_round_trip(admin_client, book):
     assert updated.status_code == 200
     assert updated.json["title_en"] == record["title_en"] and updated.json["title_ti"] == "ዛንታ"
     assert updated.json["stock_quantity"] == 0 and updated.json["price_usd"] == "8.99"
-    assert admin_client.patch(item, json={"is_active": False}).status_code == 200
+    hidden = admin_client.patch(item, json={"is_active": False})
+    assert hidden.status_code == 200
     assert admin_client.get("/api/books").json == [] and admin_client.get(slug).status_code == 404
-    assert admin_client.delete(item).status_code == 204
-    assert admin_client.delete(item).status_code == admin_client.patch(item, json={"is_active": True}).status_code == 404
+    assert admin_client.delete(item).status_code == 409
+    assert admin_client.get("/api/admin/books").json == [hidden.json]
+    assert admin_client.patch(item, json={"is_active": True}).status_code == 200
 
 
 @pytest.mark.parametrize("invalid", [
@@ -204,7 +206,8 @@ def test_admin_and_public_permissions(app_factory, book, provision_user, mode):
     assert public.get("/api/books").json == []
     assert public.get("/api/books/" + book["slug"]).status_code == 404
     assert public.get("/api/admin/books", headers=admin_headers).json == [hidden.json]
-    assert public.delete(path, headers=admin_headers).status_code == 204
+    assert public.delete(path, headers=admin_headers).status_code == 409
+    assert public.get("/api/admin/books", headers=admin_headers).json == [hidden.json]
 
 
 def test_database_error_keeps_docs_available():

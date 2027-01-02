@@ -1,10 +1,10 @@
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 
 from pydantic import AfterValidator, StringConstraints
-from sqlalchemy import DateTime, Enum, Text, UniqueConstraint
-from sqlmodel import Field, SQLModel
+from sqlalchemy import CheckConstraint, DateTime, Enum, Text, UniqueConstraint
+from sqlmodel import Field, Relationship, SQLModel
 
 
 def validate_description_size(value: str) -> str:
@@ -41,12 +41,19 @@ class BookBase(SQLModel):
     price_ugx: Price
     price_usd: Price
     stock_quantity: Quantity = 0
+    low_stock_threshold: Quantity = 5
     cover_image_url: OptionalCoverURL = None
     is_active: bool = True
 
 
 class Book(BookBase, table=True):
-    __table_args__ = (UniqueConstraint("slug", name="uq_book_slug"),)
+    __table_args__ = (
+        UniqueConstraint("slug", name="uq_book_slug"),
+        CheckConstraint("stock_quantity >= 0", name="ck_book_stock_nonnegative"),
+        CheckConstraint("low_stock_threshold >= 0", name="ck_book_threshold_nonnegative"),
+    )
 
     id: int | None = Field(default=None, primary_key=True)
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=DateTime(timezone=True))
+    cover: Optional["BookCover"] = Relationship(back_populates="book", sa_relationship_kwargs={"uselist": False})
+    order_items: list["OrderItem"] = Relationship(back_populates="book")

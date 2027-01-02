@@ -94,3 +94,51 @@ Promote the tested code, dependencies and migration revisions together. Record t
 | The database connects but an upgrade fails | Run the release under the object owner. Verify the starting revision and any existing unversioned table. |
 | Management returns 401 or 403 | For `401`, sign in and check that Passenger receives the Authorization header. For `403`, verify the account's current application role. |
 | The dashboard's cross-origin request fails | Check that its exact HTTPS origin is in `ADMIN_CORS_ORIGINS` and restart Passenger after a settings change. |
+
+## Storefront release settings
+
+The customer frontend is a Vite build. Set `VITE_API_BASE_URL` to the API's
+public origin when it is separate from the storefront origin, then rebuild.
+Set `VITE_STORE_CONTACT_EMAIL`, `VITE_STORE_CONTACT_PHONE`,
+`VITE_STORE_WHATSAPP_NUMBER`, `VITE_STORE_INSTAGRAM_URL`,
+`VITE_STORE_FACEBOOK_URL`, and `VITE_STORE_TELEGRAM_URL` only to verified store
+destinations. Blank values stay unpublished. These values are public build-time
+configuration and must never contain credentials.
+
+Configure SMTP with `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`,
+`SMTP_FROM_EMAIL`, and the provider-required username/password. Set a private
+`RESET_CODE_SECRET`. Run the verification and recovery outbox CLI commands with
+the same app environment on a scheduled cPanel job:
+
+```bash
+python -m flask --app wsgi:application send-pending-verifications --limit 100
+python -m flask --app wsgi:application send-pending-resets --limit 100
+```
+
+No online payment integration is active. The MTN/Airtel merchant product
+contracts and credentials, and the proposed Pesapal account/callback setup, are
+not present. Details and official documentation links are in
+[`PAYMENT_INTEGRATIONS.md`](PAYMENT_INTEGRATIONS.md). The local configured
+database also has no eligible UGX or USD delivery pricing; physical checkout
+needs operator-supplied provider fees before launch. Do not enable launch traffic
+until those settings and all owner-approved translations have been reviewed.
+# Newsletter deployment notes
+
+The newsletter schema is Alembic revision `0014_newsletter_subscriptions`.
+Upgrade with the existing controlled release process before deploying code.
+No newsletter table or data is removed by this revision.
+
+Set `NEWSLETTER_TOKEN_SECRET` to an independently generated random value (at
+least 32 characters) and `STOREFRONT_BASE_URL` to the deployed HTTPS storefront
+origin. Configure the existing `SMTP_*` variables for the mailbox that sends
+the confirmation message. Use the same environment in Passenger and the
+scheduled mail command. Schedule `flask send-pending-newsletter-confirmations`
+with a modest interval to retry failures; failed sends remain pending and use
+bounded exponential retry. Do not expose SMTP or token-secret values in Vite
+variables.
+
+Visitors confirm by email before joining. Unsubscribe links are public and do
+not require login. The admin dashboard section lists/searches statuses and
+exports only confirmed subscribers. Verify actual SMTP delivery and link
+behavior against the production domain before announcing the feature.
+

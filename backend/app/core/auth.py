@@ -24,6 +24,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from app.core.config import Settings
 from app.core.database import get_session
 from app.models.identity import AccessSession, Account
+from app.models.customer import Customer
 
 
 SESSION_LIFETIME = timedelta(hours=1)
@@ -176,6 +177,9 @@ def issue_token(email: str, password: str) -> str | None:
 
     account.failed_attempts = 0
     account.locked_until = None
+    if account.role == "customer":
+        session.execute(update(Customer).where(Customer.account_id == account.id)
+                        .values(last_login_at=now))
     session.execute(delete(AccessSession).where(
         col(AccessSession.account_id) == account.id, col(AccessSession.expires_at) <= now,
     ))
@@ -214,12 +218,18 @@ def revoke_session(principal: Principal) -> None:
     session.commit()
 
 
-def create_account(email: str, password: str, role: Literal["customer", "admin"]) -> bool:
+def create_account(email: str, password: str, role: Literal["customer", "admin"],
+                   *, first_name: str | None = None, last_name: str | None = None,
+                   phone: str | None = None) -> bool:
     """Insert a new account, preserving existing credentials on an email conflict."""
     account = Account(email=email, password_hash=hash_password(password), role=role)
     session = get_session()
     session.add(account)
     try:
+        session.flush()
+        if role == "customer":
+            session.add(Customer(account_id=account.id, first_name=first_name,
+                                 last_name=last_name, phone=phone))
         session.commit()
     except IntegrityError:
         session.rollback()

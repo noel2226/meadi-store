@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createBook, deleteBook, getAdminBooks, updateBook } from "../../services/bookService";
+import { createBook, getAdminBooks, updateBook } from "../../services/bookService";
 import { BookCatalog, BookDetails } from "./BookCatalog.jsx";
 import BookForm from "./BookForm.jsx";
 import "./Books.css";
@@ -10,7 +10,7 @@ const headings = {
   details: "Book details",
   edit: "Edit book",
   stock: "Update stock",
-  delete: "Delete book",
+  status: "Change book status",
 };
 
 export default function Books() {
@@ -73,7 +73,6 @@ export default function Books() {
 
       // Keep the confirmed change visible even if the subsequent list request fails.
       setBooks((current) => {
-        if (view.name === "delete") return current.filter((book) => book.id !== view.book.id);
         if (view.name === "create") return [...current, saved];
         return current.map((book) => book.id === saved.id ? saved : book);
       });
@@ -97,8 +96,11 @@ export default function Books() {
     event.preventDefault();
     const book = view.book;
     try {
-      if (view.name === "delete") {
-        await save(() => deleteBook(book.id), "Book deleted.");
+      if (view.name === "status") {
+        await save(
+          () => updateBook(book.id, { is_active: !book.is_active }),
+          book.is_active ? "Book deactivated. Inventory history is preserved." : "Book activated.",
+        );
       } else {
         const quantity = event.currentTarget.elements.stock_quantity.valueAsNumber;
         if (!Number.isInteger(quantity) || quantity < 0 || quantity > 2147483647) {
@@ -138,7 +140,7 @@ export default function Books() {
             onView={(item) => navigate("details", item)}
             onEdit={(item) => navigate("edit", item)}
             onStock={(item) => navigate("stock", item)}
-            onDelete={(item) => navigate("delete", item)} />
+            onStatusChange={(item) => navigate("status", item)} />
         )}
       </div>
 
@@ -149,7 +151,7 @@ export default function Books() {
         <BookForm key={book?.id ?? "new"} book={book} busy={busy}
           onSave={saveForm} onCancel={() => navigate("list")} />
       )}
-      {(view.name === "stock" || view.name === "delete") && (
+      {(view.name === "stock" || view.name === "status") && (
         <form className="book-panel book-operation" onSubmit={confirmAction}>
           <h3>{book.title_en} <span lang="ti">{book.title_ti}</span></h3>
           {view.name === "stock" ? (
@@ -158,15 +160,17 @@ export default function Books() {
                 required defaultValue={book.stock_quantity} disabled={busy} />
             </label>
           ) : (
-            <p>Permanently delete this book from the catalog? This cannot be undone.</p>
+            <p>{book.is_active
+              ? "Deactivate this book to hide it from the storefront. Its inventory history will be preserved."
+              : "Activate this book to make it available in the storefront again."}</p>
           )}
           {actionError && <p className="book-error" role="alert">{actionError}</p>}
           <div className="book-actions">
             <button type="button" className="book-button" disabled={busy}
               onClick={() => navigate("list")}>Cancel</button>
             <button type="submit" disabled={busy}
-              className={view.name === "delete" ? "book-button book-danger" : "book-button book-primary"}>
-              {view.name === "delete" ? "Delete permanently" : "Save stock"}
+              className={view.name === "status" && book.is_active ? "book-button book-danger" : "book-button book-primary"}>
+              {view.name === "status" ? (book.is_active ? "Deactivate book" : "Activate book") : "Save stock"}
             </button>
           </div>
         </form>

@@ -1,0 +1,12 @@
+.newsletter-admin { display: grid; gap: 1rem; }
+.newsletter-admin-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+.newsletter-admin-stats .admin-card { display: grid; gap: .35rem; padding: 1rem; }
+.newsletter-admin-stats strong { font-size: 1.7rem; }
+.newsletter-admin-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; }
+.newsletter-admin-toolbar label { display: grid; gap: .3rem; }
+.newsletter-admin-toolbar input, .newsletter-admin-toolbar select { min-height: 2.5rem; padding: .4rem .6rem; }
+.newsletter-admin-table-wrap { overflow-x: auto; }
+.newsletter-admin-pagination { display: flex; align-items: center; justify-content: end; gap: .7rem; flex-wrap: wrap; }
+.newsletter-admin-modal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 1rem; background: #0008; }
+.newsletter-admin-modal > div { width: min(100%, 38rem); max-height: 85vh; overflow: auto; padding: 1.5rem; }
+@media (max-width: 700px) { .newsletter-admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

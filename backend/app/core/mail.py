@@ -71,3 +71,17 @@ def send_verification_code(settings: Settings, email: str, code: str) -> None:
         "If you did not create a Meadi Store account, you can ignore this email.",
     )
     _deliver(settings, message)
+
+
+def send_newsletter_confirmation(settings: Settings, email: str,
+                                 confirmation_url: str, unsubscribe_url: str) -> None:
+    message = _compose(
+        settings, email, "Confirm your Meadi Store newsletter subscription",
+        "Meadi Store newsletter subscription\n\n"
+        "You asked to receive voluntary store updates about books and announcements. "
+        "You are not subscribed until you confirm using this link:\n"
+        f"{confirmation_url}\n\n"
+        "If you did not request this, ignore this email. You may also unsubscribe without signing in:\n"
+        f"{unsubscribe_url}\n",
+    )
+    _deliver(settings, message)

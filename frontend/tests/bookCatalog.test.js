@@ -44,4 +44,6 @@ test("stock labels distinguish out of stock, low stock, and normal stock", () =>
   assert.equal(stockWarning(1), "Low stock");
   assert.equal(stockWarning(5), "Low stock");
   assert.equal(stockWarning(6), "");
+  assert.equal(stockWarning(6, 8), "Low stock");
+  assert.equal(stockWarning(6, 2), "");
 });

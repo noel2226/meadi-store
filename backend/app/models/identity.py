@@ -1,8 +1,8 @@
 from datetime import datetime
-from typing import Literal
+from typing import Literal, Optional
 
 from sqlalchemy import CheckConstraint, DateTime, String, UniqueConstraint
-from sqlmodel import Field, SQLModel
+from sqlmodel import Field, Relationship, SQLModel
 
 
 class Account(SQLModel, table=True):
@@ -22,6 +22,7 @@ class Account(SQLModel, table=True):
     email_verified: bool = Field(default=False)
     failed_attempts: int = 0
     locked_until: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
+    customer: Optional["Customer"] = Relationship(back_populates="account", sa_relationship_kwargs={"uselist": False})
 
 
 class AccessSession(SQLModel, table=True):

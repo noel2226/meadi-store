@@ -1,16 +1,17 @@
-import re
-
 from apiflask import APIBlueprint, abort
-from flask import current_app, request, send_from_directory, url_for
+from flask import Response, current_app, request, url_for
+from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from app.core.auth import bearer_auth
-from app.services.image_service import ImageValidationError, MAX_IMAGE_SIZE, save_book_cover
+from app.core.database import get_session
+from app.models.cover import BookCover
+from app.services.image_service import COVER_FILENAME, ImageValidationError, MAX_IMAGE_SIZE, save_book_cover
 
 
 uploads_bp = APIBlueprint("uploads", __name__, tag="Uploads")
 covers_bp = APIBlueprint("covers", __name__)
-COVER_FILENAME = re.compile(r"[0-9a-f]{32}\.(?:jpg|png|webp)")
 
 
 @uploads_bp.before_request
@@ -44,21 +45,28 @@ def upload_book_cover():
     if len(content) > MAX_IMAGE_SIZE:
         abort(413, "Image must not exceed 5 MB.")
     try:
-        filename = save_book_cover(content, current_app.config["BOOK_COVER_DIR"])
+        filename = save_book_cover(get_session(), content, files[0].filename)
     except ImageValidationError as exc:
         abort(400, str(exc))
-    except OSError:
-        current_app.logger.error("Unable to store book cover.")
+    except SQLAlchemyError:
+        current_app.logger.error("Unable to store book cover in database.")
         abort(503, "Could not store the cover image. Please try again.")
     return {"filename": filename, "url": url_for("covers.book_cover", filename=filename)}, 201
 
 
 @covers_bp.get("/uploads/book-covers/<filename>")
 def book_cover(filename: str):
-    """Serve a generated cover filename without requiring a session."""
-    directory = current_app.config["BOOK_COVER_DIR"]
-    if not COVER_FILENAME.fullmatch(filename) or (directory / filename).is_symlink():
+    """Serve a public cover from PostgreSQL without loading catalog rows."""
+    if not COVER_FILENAME.fullmatch(filename):
         abort(404, "Cover not found.")
-    response = send_from_directory(directory, filename, max_age=31536000)
+    row = get_session().execute(
+        select(BookCover.image_data, BookCover.mime_type).where(BookCover.filename == filename)
+    ).one_or_none()
+    if row is None:
+        abort(404, "Cover not found.")
+    response = Response(row.image_data, content_type=row.mime_type)
+    response.cache_control.public = True
+    response.cache_control.max_age = 31536000
+    response.headers["Content-Disposition"] = f'inline; filename="{filename}"'
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response

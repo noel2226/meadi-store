@@ -1,0 +1,25 @@
+.order-management { max-width: 96rem; }
+.order-management :is(button, input, select, textarea) { font: inherit; }
+.order-management button { border: 1px solid var(--admin-border); border-radius: 5px; background: var(--admin-surface); color: var(--admin-text); padding: .45rem .75rem; cursor: pointer; }
+.order-management button:disabled { opacity: .5; cursor: default; }
+.order-management :is(button, input, select, textarea):focus-visible { outline: 2px solid #795436; outline-offset: 2px; }
+.order-management label { display: grid; gap: .3rem; font-weight: 600; min-width: 0; }
+.order-management :is(input, select, textarea) { width: 100%; min-width: 0; border: 1px solid #b7b5af; border-radius: 5px; padding: .5rem; background: var(--admin-surface); color: var(--admin-text); font-weight: normal; }
+.order-management textarea { min-height: 5rem; resize: vertical; }
+.order-heading, .order-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem; }
+.order-heading h2 { margin: 0; }
+.order-card { border: 1px solid var(--admin-border); border-radius: var(--admin-radius); background: var(--admin-surface); padding: 1rem; margin: 1rem 0; box-shadow: var(--admin-shadow); overflow-wrap: anywhere; }
+.order-card h3 { margin-top: 0; }
+.order-card span { color: var(--admin-text-muted); }
+.order-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: 1rem 0; }
+.order-overview .order-card { margin: 0; }
+.order-overview strong { display: block; margin-top: .3rem; font-size: 1.35rem; }
+.order-filters, .order-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.order-item-entry { display: grid; grid-template-columns: minmax(14rem, 3fr) minmax(6rem, 1fr) minmax(8rem, 1fr) auto; align-items: end; gap: .65rem; margin: .8rem 0; }
+.order-totals { text-align: right; }
+.order-error, .order-success { padding: .65rem .9rem; border-inline-start: 3px solid; overflow-wrap: anywhere; }
+.order-error { background: #fbedea; color: #832f24; }
+.order-success { background: #e7f1eb; color: #23523a; }
+.order-pages { margin-top: 1rem; }
+@media (max-width: 800px) { .order-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); } .order-item-entry { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 580px) { .order-overview, .order-filters, .order-form-grid, .order-item-entry { grid-template-columns: 1fr; } }

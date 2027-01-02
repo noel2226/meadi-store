@@ -1,0 +1,14 @@
+.payment-management { max-width: 96rem; }
+.payment-management .payment-check { display: flex; align-items: center; gap: .5rem; font-weight: normal; }
+.payment-management .payment-check input { width: auto; }
+.payment-management .payment-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.payment-management .payment-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.payment-management .payment-statistics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; margin: 1rem 0; }
+.payment-management .payment-statistics .order-card { margin: 0; }
+.payment-management .payment-statistics strong { display: block; margin-top: .35rem; font-size: 1.3rem; }
+.payment-management .payment-history { padding-left: 1.2rem; }
+.payment-management .payment-history li { margin-bottom: .65rem; }
+.payment-management .payment-refund { border-top: 1px solid var(--admin-border); padding-top: .8rem; margin-top: .8rem; }
+.payment-management .payment-action-form { margin-top: .8rem; }
+@media (max-width: 800px) { .payment-management .payment-statistics, .payment-management .payment-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 580px) { .payment-management .payment-statistics, .payment-management .payment-filters, .payment-management .payment-grid { grid-template-columns: 1fr; } }

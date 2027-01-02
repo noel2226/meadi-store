@@ -66,6 +66,18 @@ uv run alembic check
 
 To exercise a reviewed rollback in a disposable database, run `uv run alembic downgrade -1`, then `uv run alembic upgrade head`. Stop the development server while doing this because development startup applies pending revisions. An existing unversioned catalog requires the adoption procedure in the deployment report.
 
+### Move existing book covers into PostgreSQL
+
+Apply revision `0006_book_cover_bytes` before deploying the database-backed cover endpoint. Then copy the old `uploads/book-covers` directory to the release server and run the import command against that environment's database:
+
+```bash
+cd backend
+uv run alembic upgrade head
+uv run python -m flask --app app migrate-book-covers --directory /path/to/old/book-covers
+```
+
+The import validates each image, copies it into PostgreSQL, keeps existing book cover URLs and associations, and leaves the files untouched. It is safe to rerun; a conflicting file or missing referenced cover stops the import. Verify the public cover URLs before removing any old files manually. New uploads and public image requests use PostgreSQL only.
+
 ## 4. Create an admin and try the catalog
 
 From a second Bash terminal at the repository root, run the provisioning command against the migrated local database. Choose a username for the operator and enter the password at the hidden prompts. The default role is `customer`, so pass `--role admin` explicitly for a dashboard operator.
@@ -89,6 +101,36 @@ uv run --directory backend python -m pytest -q tests
 uv run --directory backend python -m pytest -q tests --postgres
 ```
 
+## Customer storefront launch configuration
+
+Configure the frontend build with `frontend/.env` (copy from `.env.example`).
+Set `VITE_API_BASE_URL` to the public API origin when the storefront and API
+are hosted on different origins; otherwise leave it blank to use the current
+origin in production. Set contact values only to the store's real destinations:
+email, a phone number, an international WhatsApp number, and HTTPS profile URLs
+for Instagram, Facebook, and Telegram. Rebuild the frontend after changing
+Vite environment variables. The contact page renders only configured values.
+
+For production, set `APP_ENV=production`, the production PostgreSQL `DATABASE_URL`,
+SMTP host/port/security/from address and credentials, a private `RESET_CODE_SECRET`,
+and exact HTTPS JSON arrays for `CORS_ORIGINS` and `ADMIN_CORS_ORIGINS` in the
+private backend environment or cPanel settings. Apply reviewed schema updates
+before restart with `python -m alembic upgrade head`; Passenger startup does not
+run migrations. Use the application interpreter and the same private environment
+for the scheduled mail commands below; configure cPanel cron at an operator-chosen
+interval and monitor their delivered/failed output:
+
+```bash
+python -m flask --app wsgi:application send-pending-verifications --limit 100
+python -m flask --app wsgi:application send-pending-resets --limit 100
+```
+
+The public storefront currently supports configured manual payment records only.
+Read [payment provider readiness](docs/PAYMENT_INTEGRATIONS.md) before enabling
+online methods. In the local database, no delivery provider is priced for UGX or
+USD, so physical-book checkout is blocked until the operator configures those
+fees. Do not enter guessed shipping or payment credentials.
+
 The default suite uses an in-memory database for fast API checks. The second command requires PostgreSQL's `initdb` and `pg_ctl` on PATH and starts its own temporary loopback cluster. It exercises the API, revision generation, release SQL, upgrades, downgrades and data protection against PostgreSQL.
 
 ## Project layout
@@ -104,3 +146,26 @@ The default suite uses an in-memory database for fast API checks. The second com
 | `docs/DEPLOYMENT_REPORT.md` | Migration work, verification results, and the step-by-step Truehost procedure |
 
 Read the [architecture guide](docs/ARCHITECTURE.md) for the request flow and the [work and deployment report](docs/DEPLOYMENT_REPORT.md) before setting up cPanel.
+# Newsletter subscriptions
+
+Visitors can request newsletter updates without a customer account. The system
+uses double opt-in: `POST /api/newsletter/subscribe` records consent and sends
+a confirmation message, `GET /api/newsletter/confirm?token=...` confirms it,
+and `POST /api/newsletter/unsubscribe` processes the secure unsubscribe token.
+Only confirmed subscribers are included in the administrator CSV export.
+
+Apply the newsletter schema with the normal Alembic upgrade (`alembic upgrade
+head` or the deployed `flask init-db` release command). Configure
+`NEWSLETTER_TOKEN_SECRET` with a fresh random value and set
+`STOREFRONT_BASE_URL` to the exact public site URL. Configure the existing SMTP
+variables (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_FROM_EMAIL`, and,
+when required, `SMTP_USERNAME`/`SMTP_PASSWORD`). Keep the same settings in the
+web app and mail worker environment. The web app attempts initial delivery;
+retry queued mail from cron with `flask send-pending-newsletter-confirmations`.
+SMTP must be tested with the actual production mailbox before launch.
+
+Administrator subscriber reporting is at `/adminmeadi/newsletter`, backed by
+the authenticated `/api/admin/newsletter/subscribers` endpoints. The public
+privacy page now describes email/consent collection, confirmation, and the
+unsubscribe link; publish and review the full privacy policy before launch.
+

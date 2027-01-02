@@ -28,7 +28,8 @@ function responseError(status, detail) {
 }
 
 async function bookRequest(path, method = "GET", data) {
-  const options = { method, credentials: path === "/api/books" && method === "GET" ? "omit" : "include" };
+  const publicRead = method === "GET" && (path === "/api/books" || path.startsWith("/api/books/"));
+  const options = { method, credentials: publicRead ? "omit" : "include" };
   if (method !== "GET") {
     const csrfToken = readCsrfToken();
     options.headers = {};
@@ -64,6 +65,10 @@ export function getAdminBooks() {
 
 export function getPublicBooks() {
   return bookRequest("/api/books");
+}
+
+export function getPublicBook(slug) {
+  return bookRequest(`/api/books/${encodeURIComponent(slug)}`);
 }
 
 export function uploadBookCover(file) {

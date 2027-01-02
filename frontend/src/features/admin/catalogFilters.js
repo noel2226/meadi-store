@@ -11,8 +11,8 @@ export function filterBooks(books, { search = "", category = "", status = "" } =
   });
 }
 
-export function stockWarning(quantity) {
+export function stockWarning(quantity, threshold = 5) {
   if (quantity === 0) return "Out of stock";
-  if (quantity <= 5) return "Low stock";
+  if (quantity <= threshold) return "Low stock";
   return "";
 }

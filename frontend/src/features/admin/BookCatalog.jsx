@@ -9,8 +9,8 @@ function formatLabel(format) {
   return format === "ebook" ? "Ebook" : "Physical";
 }
 
-function Stock({ quantity }) {
-  const warning = stockWarning(quantity);
+function Stock({ quantity, threshold }) {
+  const warning = stockWarning(quantity, threshold);
   return (
     <>
       {quantity}
@@ -21,12 +21,12 @@ function Stock({ quantity }) {
   );
 }
 
-export function BookCatalog({ books, onView, onEdit, onStock, onDelete, disabled }) {
+export function BookCatalog({ books, onView, onEdit, onStock, onStatusChange, disabled }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState("");
   const categories = new Set(books.map((book) => book.category));
-  // Keep the selected option available if its last book is deleted.
+  // Keep the selected option available if its last book is removed.
   if (category) categories.add(category);
   const visible = filterBooks(books, { search, category, status });
 
@@ -96,14 +96,16 @@ export function BookCatalog({ books, onView, onEdit, onStock, onDelete, disabled
                   <td>{formatLabel(book.book_format)}</td>
                   <td className="admin-books-number">{prices.format(book.price_ugx)}</td>
                   <td className="admin-books-number">{prices.format(book.price_usd)}</td>
-                  <td><Stock quantity={book.stock_quantity} /></td>
+                  <td><Stock quantity={book.stock_quantity} threshold={book.low_stock_threshold} /></td>
                   <td>{book.is_active ? "Active" : "Inactive"}</td>
                   <td>
                     <div className="book-row-actions" role="group" aria-label={`Actions for ${book.title_en}`}>
                       <button type="button" className="book-button" disabled={disabled} onClick={() => onView(book)}>View</button>
                       <button type="button" className="book-button" disabled={disabled} onClick={() => onEdit(book)}>Edit</button>
                       <button type="button" className="book-button" disabled={disabled} onClick={() => onStock(book)}>Stock</button>
-                      <button type="button" className="book-button" disabled={disabled} onClick={() => onDelete(book)}>Delete</button>
+                      <button type="button" className="book-button" disabled={disabled} onClick={() => onStatusChange(book)}>
+                        {book.is_active ? "Deactivate" : "Activate"}
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -130,7 +132,8 @@ export function BookDetails({ book, onBack, onEdit }) {
         <div><dt>Format</dt><dd>{formatLabel(book.book_format)}</dd></div>
         <div><dt>Price (UGX)</dt><dd>{prices.format(book.price_ugx)}</dd></div>
         <div><dt>Price (USD)</dt><dd>{prices.format(book.price_usd)}</dd></div>
-        <div><dt>Stock quantity</dt><dd><Stock quantity={book.stock_quantity} /></dd></div>
+        <div><dt>Stock quantity</dt><dd><Stock quantity={book.stock_quantity} threshold={book.low_stock_threshold} /></dd></div>
+        <div><dt>Low stock threshold</dt><dd>{book.low_stock_threshold ?? 5}</dd></div>
         <div><dt>Status</dt><dd>{book.is_active ? "Active" : "Inactive"}</dd></div>
         <div><dt>Pages</dt><dd>{book.pages ?? "Unspecified"}</dd></div>
         <div><dt>Cover image URL</dt><dd>{book.cover_image_url || "Unspecified"}</dd></div>

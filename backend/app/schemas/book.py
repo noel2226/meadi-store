@@ -61,4 +61,5 @@ class BookUpdate(SQLModel):
     price_ugx: Price | MISSING = MISSING
     price_usd: Price | MISSING = MISSING
     stock_quantity: Quantity | MISSING = MISSING
+    low_stock_threshold: Quantity | MISSING = MISSING
     is_active: bool | MISSING = MISSING

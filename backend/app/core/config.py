@@ -26,7 +26,7 @@ class Settings(BaseSettings):
         ["http://localhost:3000"] if data["app_env"] == "development" else ["https://meadistore.com"]
     ))
     admin_cors_origins: list[str] = Field(default_factory=lambda data: (
-        ["http://localhost:3001"] if data["app_env"] == "development" else []
+        ["http://localhost:3000", "http://localhost:3001"] if data["app_env"] == "development" else []
     ))
     smtp_host: str | None = None
     smtp_port: int = Field(default=587, ge=1, le=65535)
@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     smtp_password: SecretStr | None = None
     smtp_from_email: EmailStr | None = None
     reset_code_secret: SecretStr | None = Field(default=None, min_length=32)
+    newsletter_token_secret: SecretStr | None = Field(default=None, min_length=32)
+    storefront_base_url: HttpUrl | None = None
 
     # The single administrator's credentials, provided privately via .env.
     # All three are optional: when unset, no administrator is configured.
@@ -42,7 +44,8 @@ class Settings(BaseSettings):
     admin_email: str | None = None
     admin_password: SecretStr | None = Field(default=None, min_length=15, max_length=128, repr=False)
 
-    @field_validator("smtp_host", "smtp_username", "smtp_password", "smtp_from_email", "reset_code_secret", mode="before")
+    @field_validator("smtp_host", "smtp_username", "smtp_password", "smtp_from_email", "reset_code_secret",
+                     "newsletter_token_secret", "storefront_base_url", mode="before")
     @classmethod
     def empty_mail_setting(cls, value):
         return None if value == "" else value
@@ -86,11 +89,19 @@ class Settings(BaseSettings):
         )
         if any(configured) and not all(configured):
             raise ValueError("ADMIN_USERNAME, ADMIN_EMAIL and ADMIN_PASSWORD must be configured together.")
+        if self.app_env == "production" and self.storefront_base_url and self.storefront_base_url.scheme != "https":
+            raise ValueError("STOREFRONT_BASE_URL must use HTTPS in production.")
         return self
 
     @property
     def recovery_configured(self) -> bool:
         return bool(self.smtp_host and self.smtp_from_email and self.reset_code_secret
+                    and bool(self.smtp_username) == bool(self.smtp_password))
+
+    @property
+    def newsletter_configured(self) -> bool:
+        return bool(self.smtp_host and self.smtp_from_email and self.newsletter_token_secret
+                    and self.storefront_base_url
                     and bool(self.smtp_username) == bool(self.smtp_password))
 
     @field_validator("cors_origins", "admin_cors_origins")

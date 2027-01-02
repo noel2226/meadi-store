@@ -5,6 +5,7 @@ from app.core.auth import bearer_auth
 from app.core.database import get_session
 from app.schemas.book import BookCreate, BookQuery, BookRead, BookUpdate
 from app.services import books
+from app.services.image_service import CoverAssociationError
 
 books_bp = APIBlueprint("books", __name__, tag="Books")
 admin_bp = APIBlueprint("book_admin", __name__, tag="Book management")
@@ -66,9 +67,11 @@ def list_admin_books(query_data: BookQuery):
 def create_book(json_data: BookCreate):
     """Add a bilingual book."""
     try:
-        book = books.create_book(get_session(), json_data)
+        book = books.create_book(get_session(), json_data, bearer_auth.current_user.account_id)
     except books.DuplicateSlugError:
         abort(409, "Book slug already exists")
+    except CoverAssociationError as error:
+        abort(422, str(error))
     return BookRead.model_validate(book)
 
 
@@ -79,9 +82,11 @@ def create_book(json_data: BookCreate):
 def update_book(identifier: int, json_data: BookUpdate):
     """Update only the supplied fields of a book identified by its numeric ID."""
     try:
-        book = books.update_book(get_session(), identifier, json_data)
+        book = books.update_book(get_session(), identifier, json_data, bearer_auth.current_user.account_id)
     except books.DuplicateSlugError:
         abort(409, "Book slug already exists")
+    except CoverAssociationError as error:
+        abort(422, str(error))
     if book is None:
         abort(404, "Book not found")
     return BookRead.model_validate(book)
@@ -89,9 +94,12 @@ def update_book(identifier: int, json_data: BookUpdate):
 
 @admin_bp.delete("/books/<int:identifier>")
 @admin_bp.output({}, status_code=204)
-@admin_bp.doc(responses=[401, 403, 404, 503])
+@admin_bp.doc(responses=[401, 403, 404, 409, 503])
 def delete_book(identifier: int):
     """Delete a book by its numeric ID."""
-    if not books.delete_book(get_session(), identifier):
-        abort(404, "Book not found")
+    try:
+        if not books.delete_book(get_session(), identifier):
+            abort(404, "Book not found")
+    except books.BookHasInventoryHistoryError:
+        abort(409, "This book has inventory history and cannot be deleted. Deactivate it instead.")
     return {}
