@@ -3,6 +3,7 @@ deployment:
   tasks:
     - |
       set -eu
+      source /home/meadisto/nodevenv/node-build-env/24/bin/activate && cd /home/meadisto/node-build-env
       export DEPLOYPATH=/home/meadisto/public_html/
       command -v node >/dev/null || { echo "Node.js is required in the deployment PATH." >&2; exit 1; }
       command -v npm >/dev/null || { echo "npm is required in the deployment PATH." >&2; exit 1; }
