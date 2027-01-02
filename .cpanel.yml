@@ -14,6 +14,22 @@ deployment:
       (
         cd frontend
         pwd
+        type -a npm
+        NPM_LOCAL_PREFIX=$(npm prefix)
+        printf 'npm prefix: %s\n' "$NPM_LOCAL_PREFIX"
+        echo "npm config get prefix:"
+        npm config get prefix
+        echo "npm config get global:"
+        npm config get global
+        if [ "$NPM_LOCAL_PREFIX" != "$PWD" ]; then
+          echo "npm resolved a different project root; explicitly targeting $PWD."
+        fi
+        NPM_FRONTEND_PREFIX=$(npm --prefix "$PWD" prefix)
+        printf 'Explicit frontend project root: %s\n' "$NPM_FRONTEND_PREFIX"
+        if [ "$NPM_FRONTEND_PREFIX" != "$PWD" ]; then
+          echo "ERROR: npm did not resolve the frontend project root after --prefix." >&2
+          exit 1
+        fi
         ls -l package.json package-lock.json || true
         for FILE in package.json package-lock.json; do
           if [ ! -f "$FILE" ] || [ ! -s "$FILE" ]; then
@@ -36,8 +52,8 @@ deployment:
           }
           console.log("package-lock.json lockfileVersion:", lock.lockfileVersion);
         '
-        npm ci --include=dev
-        npm run build
+        npm --prefix "$PWD" ci --include=dev
+        npm --prefix "$PWD" run build
       )
       test -f frontend/dist/index.html
       # Reject environment files, Git metadata, and links in generated output.
