@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     admin_cors_origins: list[str] = Field(default_factory=lambda data: (
         ["http://localhost:3000", "http://localhost:3001"] if data["app_env"] == "development" else []
     ))
+    auth_login_limit: int = Field(default=10, ge=1, le=1000)
+    auth_login_window_seconds: int = Field(default=900, ge=60, le=86400)
+    auth_registration_limit: int = Field(default=5, ge=1, le=100)
+    auth_registration_window_seconds: int = Field(default=3600, ge=60, le=86400)
     smtp_host: str | None = None
     smtp_port: int = Field(default=587, ge=1, le=65535)
     smtp_security: Literal["starttls", "ssl"] = "starttls"

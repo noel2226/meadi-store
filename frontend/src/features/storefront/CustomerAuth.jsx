@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { BilingualCopy } from "./BilingualText.jsx";
 import { text } from "./translations.js";
+import { isValidCustomerPassword } from "./passwordPolicy.js";
 import { useCustomer } from "./CustomerContext.jsx";
 import { registerCustomer, requestVerification, confirmVerification, requestPasswordReset, confirmPasswordReset } from "../../services/customerAccountService.js";
 
@@ -40,7 +41,7 @@ export default function CustomerAuth({ mode }) {
     setError(""); setNotice("");
     if (!emailValid(form.email)) { setError(text("customer", "invalidEmail")); return; }
     if (["register", "reset"].includes(mode)) {
-      if (form.password.length < 15 || form.password.length > 128) { setError(text("customer", "weakPassword")); return; }
+      if (!isValidCustomerPassword(form.password)) { setError(text("customer", "weakPassword")); return; }
       if (form.password !== form.confirm_password) { setError(text("customer", "mismatch")); return; }
     }
     if (mode === "register" && (!form.first_name.trim() || !form.last_name.trim() || !phoneValid(form.phone))) {

@@ -1,3 +1,5 @@
+from werkzeug.http import parse_cookie
+import pytest
 from datetime import UTC, datetime, timedelta
 from http.cookies import SimpleCookie
 
@@ -12,12 +14,27 @@ def bearer(token):
     return {"Authorization": f"Bearer {token}"}
 
 
+@pytest.mark.parametrize("length,accepted", [(7, False), (8, True), (128, True), (129, False)])
+def test_customer_registration_password_boundaries(client, engine, length, accepted):
+    password = "x" * length
+    response = client.post("/api/auth/register", json={"email": "boundary@example.org", "password": password})
+    assert response.status_code == (202 if accepted else 422)
+    with Session(engine) as db:
+        account = db.exec(select(Account).where(Account.email == "boundary@example.org")).one_or_none()
+        if accepted:
+            assert account.role == "customer" and not account.email_verified
+            assert account.password_hash.startswith("scrypt:")
+            assert check_password_hash(account.password_hash, password)
+        else:
+            assert account is None
+
+
 def test_credentials_and_session_lifecycle(client, engine, provision_user):
     password, first_token = provision_user(client, "operator", "admin")
     credentials = {"email": "OPERATOR@example.org", "password": password}
     new_session = client.post("/api/auth/login", json=credentials)
     assert new_session.status_code == 200
-    second_token = new_session.json["access_token"]
+    second_token = parse_cookie(new_session.headers["Set-Cookie"])["meadi_session"]
     assert first_token != second_token
     with Session(engine) as db:
         account = db.exec(select(Account)).one()
@@ -57,7 +74,7 @@ def test_cookie_logout_rejects_missing_or_wrong_csrf(client, provision_user):
         "email": "csrf-admin@example.org", "password": password,
     })
     assert login.status_code == 200
-    cookie_token = login.json["access_token"]
+    cookie_token = parse_cookie(login.headers["Set-Cookie"])["meadi_session"]
     assert client.post("/api/auth/logout").status_code == 403
     assert client.post("/api/auth/logout", headers={"X-CSRF-Token": "invalid"}).status_code == 403
     assert client.get("/api/auth/session").status_code == 204

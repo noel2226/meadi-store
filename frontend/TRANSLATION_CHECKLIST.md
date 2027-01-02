@@ -1,6 +1,6 @@
 # Storefront Tigrinya translation approval checklist
 
-The Tigrinya wording in `src/features/storefront/translations.js` comes from the user-supplied static translation draft. It is displayed for review, not approved final copy.
+The Tigrinya wording in `src/features/storefront/translations.js` comes from the user-supplied static translation draft and `missing_tigrinya_translations.txt`. It is displayed for review, not approved final copy.
 Review and correct each draft row before launch. `ti: null` means the draft has no translation; the site shows English alone for that key.
 
 ## navigation
@@ -14,17 +14,17 @@ Review and correct each draft row before launch. `ti: null` means the draft has 
 | `contact` | Contact | ርኸቡና | Needs review |
 | `faq` | FAQ | ብተደጋጋሚ ዝሕተቱ ሕቶታት | Needs review |
 | `account` | Account | ኣካውንት | Needs review |
-| `cart` | Cart | ቅርጫት ዕዳጋ | Needs review |
+| `cart` | Cart | ዘንቢል | Needs review |
 | `search` | Search books | መጻሕፍቲ ድለዩ | Needs review |
 | `searchButton` | Search | ድለዩ | Needs review |
 | `menu` | Open menu | ዝርዝር ክፈቱ | Needs review |
 | `closeMenu` | Close menu | ዝርዝር ዕጸዉ | Needs review |
 | `login` | Log in | እቶ | Needs review |
-| `register` | Register | — | Missing from draft |
-| `myAccount` | My account | — | Missing from draft |
-| `logout` | Log out | — | Missing from draft |
-| `loggingOut` | Logging out… | — | Missing from draft |
-| `logoutError` | Logout failed. Please try again. | — | Missing from draft |
+| `register` | Register | ተመዝገቡ | Needs review |
+| `myAccount` | My account | ኣካውንተይ | Needs review |
+| `logout` | Log out | ውጹ | Needs review |
+| `loggingOut` | Logging out… | ይወጽእ ኣሎ… | Needs review |
+| `logoutError` | Logout failed. Please try again. | ምውጻእ ኣይተካአለን። እንደገና ፈትኑ። | Needs review |
 
 ## footer
 
@@ -37,17 +37,17 @@ Review and correct each draft row before launch. `ti: null` means the draft has 
 | `terms` | Terms of use | ቅድመ ኩነታት ኣጠቓቕማ | Needs review |
 | `social` | Social | ማሕበራዊ ሚድያ | Needs review |
 | `noContact` | Contact details will appear when available. | ሓበሬታ ርክብ ምስ ተዳለወ ኣብዚ ክቐርብ እዩ። | Needs review |
-| `copyright` | Meadi Store. All rights reserved. | መዓዲ ስቶር። ኩሉ መሰላት ብሕጊ ዝተሓለወ እዩ። | Needs review |
+| `copyright` | Meadi Store. All rights reserved. | መኣዲ ስቶር። ኩሉ መሰላት ብሕጊ ዝተሓለወ እዩ። | Needs review |
 
 ## home
 
 | Key | English wording | Tigrinya draft | Review status |
 | --- | --- | --- | --- |
 | `eyebrow` | A home for Tigrinya books | መጻሕፍቲ ትግርኛ ዝርከቡሉ ቦታ | Needs review |
-| `headline` | Find your next story at Meadi Store | ዝቕጽል እትነብብዎ ዛንታ ኣብ መዓዲ ስቶር ርኸቡ። | Needs review |
-| `introduction` | Explore books with titles, authors, and descriptions in Tigrinya and English. | ኣርእስታት፡ ስማት ደረስቲን መግለጺታትን ብትግርኛን ብእንግሊዝኛን ዝቐረቡ መጻሕፍቲ ዳህስሱ። | Needs review |
+| `headline` | Find your next story at Meadi Store | ዝቕጽል እትነብብዎ ዛንታ ኣብ መኣዲ ስቶር ርኸቡ። | Needs review |
+| `introduction` | Explore books with titles, authors, and descriptions in Tigrinya and English. | ኣርእስታት፡ ኣስማት ደረስቲን መግለጺታትን ብትግርኛን ብእንግሊዝኛን ዝቐረቡ መጻሕፍቲ ዳህስሱ። | Needs review |
 | `browse` | Browse books | መጻሕፍቲ ዳህስሱ | Needs review |
-| `benefits` | Explore the bookstore | ኣገልግሎታት መዓዲ ስቶር ዳህስሱ | Needs review |
+| `benefits` | Explore the bookstore | ኣገልግሎታት መኣዲ ስቶር ዳህስሱ | Needs review |
 | `featured` | Books from the catalog | ካብ ካታሎግና ዝተመርጹ መጻሕፍቲ | Needs review |
 | `featuredIntro` | A selection of currently available titles. | ካብቶም ሕጂ ዝርከቡ መጻሕፍቲ ዝተመርጹ። | Needs review |
 | `featuredEmpty` | Books will appear here when the catalog is ready. | ካታሎግ መጻሕፍቲ ምስ ተዳለወ፡ መጻሕፍቲ ኣብዚ ክርኣዩ እዮም። | Needs review |
@@ -93,7 +93,7 @@ Review and correct each draft row before launch. `ti: null` means the draft has 
 | Key | English wording | Tigrinya draft | Review status |
 | --- | --- | --- | --- |
 | `title` | Book catalog | ካታሎግ መጻሕፍቲ | Needs review |
-| `filters` | Book filters | — | Missing from draft |
+| `filters` | Book filters | መማረጺታት መጻሕፍቲ | Needs review |
 | `introduction` | Search and explore the current collection. | ኣብ ካታሎግና ዘለዉ መጻሕፍቲ ድለዩን ዳህስሱን። | Needs review |
 | `search` | Search titles or authors | ኣርእስቲ ወይ ስም ደራሲ ድለዩ | Needs review |
 | `category` | Category | ምድብ | Needs review |
@@ -140,167 +140,167 @@ Review and correct each draft row before launch. `ti: null` means the draft has 
 
 | Key | English wording | Tigrinya draft | Review status |
 | --- | --- | --- | --- |
-| `title` | Book news from Meadi Store | — | Missing from draft |
-| `body` | Receive occasional bookstore news by email after confirming your address. | — | Missing from draft |
-| `email` | Email address | — | Missing from draft |
-| `subscribe` | Subscribe | — | Missing from draft |
-| `submitting` | Submitting… | — | Missing from draft |
-| `consent` | I agree to receive bookstore news by email. I can unsubscribe at any time. | — | Missing from draft |
-| `doubleOptIn` | We will email a confirmation link. You will not be subscribed until you confirm. | — | Missing from draft |
-| `success` | If a confirmation is needed, check your email for the link to finish subscribing. | — | Missing from draft |
-| `error` | Your request could not be completed. Please try again later. | — | Missing from draft |
-| `confirmTitle` | Confirm newsletter subscription | — | Missing from draft |
-| `confirmLoading` | Checking your confirmation link… | — | Missing from draft |
-| `confirmSuccess` | Your email is confirmed. You are subscribed to bookstore news. | — | Missing from draft |
-| `confirmExpired` | This confirmation link has expired. Please submit the form again. | — | Missing from draft |
-| `confirmInvalid` | This confirmation link is invalid or no longer available. | — | Missing from draft |
-| `unsubscribeTitle` | Unsubscribe from bookstore news | — | Missing from draft |
-| `unsubscribeBody` | Confirm that you want to stop receiving bookstore news at this email address. | — | Missing from draft |
-| `unsubscribeAction` | Confirm unsubscribe | — | Missing from draft |
-| `unsubscribeSuccess` | You have been unsubscribed from bookstore news. | — | Missing from draft |
-| `requestError` | The request could not be completed. Please try again. | — | Missing from draft |
+| `title` | Book news from Meadi Store | ዜና መጻሕፍቲ ካብ መኣዲ ስቶር | Needs review |
+| `body` | Receive occasional bookstore news by email after confirming your address. | ኣድራሻኹም ምስ ኣረጋገጽኩም ሓሓሊፉ ዜና ድኳን መጻሕፍቲ ብኢመይል ተቐበሉ። | Needs review |
+| `email` | Email address | ኣድራሻ ኢመይል | Needs review |
+| `subscribe` | Subscribe | ተመዝገቡ | Needs review |
+| `submitting` | Submitting… | ይስደድ ኣሎ… | Needs review |
+| `consent` | I agree to receive bookstore news by email. I can unsubscribe at any time. | ዜና ድኳን መጻሕፍቲ ብኢመይል ክቕበል እሰማማዕ እየ። ኣብ ዝኾነ እዋን ምዝገባይ ከቋርጽ እኽእል እየ። | Needs review |
+| `doubleOptIn` | We will email a confirmation link. You will not be subscribed until you confirm. | መረጋገጺ ሊንክ ብኢመይል ክንሰድድ ኢና። ክሳብ እተረጋግጹ ኣይትምዝገቡን ኢኹም። | Needs review |
+| `success` | If a confirmation is needed, check your email for the link to finish subscribing. | ምርግጋጽ ዘድሊ እንተኾይኑ፡ ምዝገባኹም ንምዝዛም ኣብ ኢመይልኩም ዝተላእከ ሊንክ ርኣዩ። | Needs review |
+| `error` | Your request could not be completed. Please try again later. | ሕቶኹም ክዛዘም ኣይከኣለን። በጃኹም ጸኒሕኩም እንደገና ፈትኑ። | Needs review |
+| `confirmTitle` | Confirm newsletter subscription | ምዝገባ ዜና ኣረጋግጹ | Needs review |
+| `confirmLoading` | Checking your confirmation link… | መረጋገጺ ሊንክኹም ይምርመር ኣሎ… | Needs review |
+| `confirmSuccess` | Your email is confirmed. You are subscribed to bookstore news. | ኢመይልኩም ተረጋጊጹ ኣሎ። ንዜና ድኳን መጻሕፍቲ ተመዝጊብኩም ኣለኹም። | Needs review |
+| `confirmExpired` | This confirmation link has expired. Please submit the form again. | ግዜ እዚ መረጋገጺ ሊንክ ኣብቂዑ እዩ። በጃኹም ነቲ ቅጥዒ እንደገና ምልኡ። | Needs review |
+| `confirmInvalid` | This confirmation link is invalid or no longer available. | እዚ መረጋገጺ ሊንክ ዘይሰርሕ ወይ ዘይርከብ እዩ። | Needs review |
+| `unsubscribeTitle` | Unsubscribe from bookstore news | ካብ ዜና ድኳን መጻሕፍቲ ምዝገባ ኣቋርጹ | Needs review |
+| `unsubscribeBody` | Confirm that you want to stop receiving bookstore news at this email address. | በዚ ኣድራሻ ኢመይል እዚ ዜና ድኳን መጻሕፍቲ ምቕባል ደው ከተብሉ ከም እትደልዩ ኣረጋግጹ። | Needs review |
+| `unsubscribeAction` | Confirm unsubscribe | ምቁራጽ ምዝገባ ኣረጋግጹ | Needs review |
+| `unsubscribeSuccess` | You have been unsubscribed from bookstore news. | ካብ ዜና ድኳን መጻሕፍቲ ምዝገባኹም ተቛሪጹ ኣሎ። | Needs review |
+| `requestError` | The request could not be completed. Please try again. | እቲ ሕቶ ክዛዘም ኣይከኣለን። በጃኹም እንደገና ፈትኑ። | Needs review |
 
 ## cart
 
 | Key | English wording | Tigrinya draft | Review status |
 | --- | --- | --- | --- |
-| `title` | Your shopping cart | — | Missing from draft |
-| `introduction` | Review the books you have selected. | — | Missing from draft |
-| `emptyTitle` | Your cart is empty | — | Missing from draft |
-| `emptyBody` | Browse the catalog and add books to your cart. | — | Missing from draft |
-| `continueShopping` | Continue shopping | — | Missing from draft |
-| `add` | Add to cart | — | Missing from draft |
-| `adding` | Adding… | — | Missing from draft |
-| `added` | Added to cart | — | Missing from draft |
-| `addError` | This book could not be added. Please try again. | — | Missing from draft |
-| `viewCart` | View cart | — | Missing from draft |
-| `quantity` | Quantity | — | Missing from draft |
-| `unitPrice` | Unit price | — | Missing from draft |
-| `lineSubtotal` | Line subtotal | — | Missing from draft |
-| `subtotal` | Cart subtotal | — | Missing from draft |
-| `remove` | Remove book | — | Missing from draft |
-| `clear` | Clear cart | — | Missing from draft |
-| `confirmClear` | Remove every book from your cart? | — | Missing from draft |
-| `confirm` | Confirm clear | — | Missing from draft |
-| `cancel` | Keep books | — | Missing from draft |
-| `currency` | Currency | — | Missing from draft |
-| `stock` | Available stock: {count} | — | Missing from draft |
-| `decrease` | Decrease quantity | — | Missing from draft |
-| `increase` | Increase quantity | — | Missing from draft |
-| `available` | Available | — | Missing from draft |
-| `unavailable` | Unavailable or quantity exceeds stock | — | Missing from draft |
-| `missing` | This book is no longer in the catalog. | — | Missing from draft |
-| `loading` | Loading your cart… | — | Missing from draft |
-| `loadError` | Your cart could not be loaded. | — | Missing from draft |
-| `updateError` | Your cart could not be updated. | — | Missing from draft |
-| `merged` | Your saved cart is ready. | — | Missing from draft |
-| `mergeError` | Your guest cart could not be merged. Your guest items are still saved. | — | Missing from draft |
-| `retryMerge` | Try merging again | — | Missing from draft |
-| `checkoutUnavailable` | Checkout is not available yet. | — | Missing from draft |
-| `checkout` | Checkout | — | Missing from draft |
-| `format` | Format | — | Missing from draft |
+| `title` | Your shopping cart | ዘንቢልኹም | Needs review |
+| `introduction` | Review the books you have selected. | ዝመረጽኩሞም መጻሕፍቲ መርምሩ። | Needs review |
+| `emptyTitle` | Your cart is empty | ዘንቢልኹም ባዶ እዩ | Needs review |
+| `emptyBody` | Browse the catalog and add books to your cart. | ካታሎግ ዳህሲስኩም መጻሕፍቲ ናብ ዘንቢልኹም ወስኹ። | Needs review |
+| `continueShopping` | Continue shopping | ዕዳጋ ቀጽሉ | Needs review |
+| `add` | Add to cart | ናብ ዘንቢል ወስኹ | Needs review |
+| `adding` | Adding… | ይውሰኽ ኣሎ… | Needs review |
+| `added` | Added to cart | ናብ ዘንቢል ተወሲኹ | Needs review |
+| `addError` | This book could not be added. Please try again. | እዚ መጽሓፍ ክውሰኽ ኣይከኣለን። በጃኹም እንደገና ፈትኑ። | Needs review |
+| `viewCart` | View cart | ዘንቢል ርአዩ | Needs review |
+| `quantity` | Quantity | ብዝሒ | Needs review |
+| `unitPrice` | Unit price | ዋጋ ሓደ | Needs review |
+| `lineSubtotal` | Line subtotal | ንኡስ ድምር መስመር | Needs review |
+| `subtotal` | Cart subtotal | ንኡስ ድምር ዘንቢል | Needs review |
+| `remove` | Remove book | መጽሓፍ ኣልግሱ | Needs review |
+| `clear` | Clear cart | ዘንቢል ኣጽርዩ | Needs review |
+| `confirmClear` | Remove every book from your cart? | ኩሎም መጻሕፍቲ ካብ ዘንቢልኹም ክትኣልዩ ዲኹም? | Needs review |
+| `confirm` | Confirm clear | ምጽራይ ኣረጋግጹ | Needs review |
+| `cancel` | Keep books | መጻሕፍቲ ዓቅቡ | Needs review |
+| `currency` | Currency | ባጤራ | Needs review |
+| `stock` | Available stock: {count} | ኣብ ስቶክ ዘሎ ብዝሒ፡ {count} | Needs review |
+| `decrease` | Decrease quantity | ብዝሒ ነክዩ | Needs review |
+| `increase` | Increase quantity | ብዝሒ ወስኹ | Needs review |
+| `available` | Available | ኣብ ስቶክ ኣሎ | Needs review |
+| `unavailable` | Unavailable or quantity exceeds stock | ኣይርከብን ወይ እቲ ብዝሒ ካብ ዘሎ ስቶክ ንላዕሊ እዩ | Needs review |
+| `missing` | This book is no longer in the catalog. | እዚ መጽሓፍ ደጊም ኣብ ካታሎግ የለን። | Needs review |
+| `loading` | Loading your cart… | ዘንቢልኹም ይጽዕን ኣሎ… | Needs review |
+| `loadError` | Your cart could not be loaded. | ዘንቢልኹም ክጽዓን ኣይከኣለን። | Needs review |
+| `updateError` | Your cart could not be updated. | ዘንቢልኹም ክመሓየሽ ኣይከኣለን። | Needs review |
+| `merged` | Your saved cart is ready. | ዝተዓቀበ ዘንቢልኹም ተዳልዩ ኣሎ። | Needs review |
+| `mergeError` | Your guest cart could not be merged. Your guest items are still saved. | ናይ ጋሻ ዘንቢልኹም ክወሃሃድ ኣይከኣለን። ዝመረጽኩሞም ንብረታት ገና ተዓቂቦም ኣለዉ። | Needs review |
+| `retryMerge` | Try merging again | እንደገና ንምውህሃድ ፈትኑ | Needs review |
+| `checkoutUnavailable` | Checkout is not available yet. | መኽፈሊ ስርዓት ገና ኣይተዳለወን። | Needs review |
+| `checkout` | Checkout | ክፍሊት ፈጽሙ | Needs review |
+| `format` | Format | ዓይነት | Needs review |
 
 ## checkout
 
 | Key | English wording | Tigrinya draft | Review status |
 | --- | --- | --- | --- |
-| `title` | Checkout | — | Missing from draft |
-| `introduction` | Confirm your delivery and payment choices. | — | Missing from draft |
-| `loading` | Loading checkout options… | — | Missing from draft |
-| `loadError` | Checkout options could not be loaded. | — | Missing from draft |
-| `placeOrder` | Place order | — | Missing from draft |
-| `placingOrder` | Placing order… | — | Missing from draft |
-| `summary` | Order summary | — | Missing from draft |
-| `shipping` | Shipping address | — | Missing from draft |
-| `billing` | Billing address | — | Missing from draft |
-| `sameBilling` | Use shipping address for billing | — | Missing from draft |
-| `chooseAddress` | Choose a saved address | — | Missing from draft |
-| `newAddress` | Add a new address | — | Missing from draft |
-| `saveAddress` | Save this address to my account | — | Missing from draft |
-| `delivery` | Delivery method | — | Missing from draft |
-| `payment` | Payment method | — | Missing from draft |
-| `providerType` | Delivery type | — | Missing from draft |
-| `paymentType` | Payment type | — | Missing from draft |
-| `estimated` | Estimated delivery | — | Missing from draft |
-| `deliveryUnavailable` | No delivery method has a shipping fee configured for this currency. Please contact the store. | — | Missing from draft |
-| `noDeliveryNeeded` | No delivery method is needed for this digital-only cart. | — | Missing from draft |
-| `paymentUnavailable` | No enabled manual payment method is configured. | — | Missing from draft |
-| `paymentUnavailableNote` | Card and online gateway payments are not available until their providers are integrated. Only methods configured for manual processing are shown. | — | Missing from draft |
-| `deliveryManaged` | Delivery is managed by the store. Tracking details appear only when configured. | — | Missing from draft |
-| `fulfillmentStatus` | Fulfillment status | — | Missing from draft |
-| `deliveryReference` | Delivery reference | — | Missing from draft |
-| `trackingNumber` | Tracking number | — | Missing from draft |
-| `externalTracking` | Open carrier tracking | — | Missing from draft |
-| `shippedAt` | Shipped | — | Missing from draft |
-| `deliveredAt` | Delivered | — | Missing from draft |
-| `cancelOrder` | Cancel order | — | Missing from draft |
-| `cancelling` | Cancelling order… | — | Missing from draft |
-| `confirmCancel` | Cancel this pending order? | — | Missing from draft |
-| `cancelFailed` | The order could not be cancelled. | — | Missing from draft |
-| `pendingPayment` | Payment will remain pending until the store verifies it. | — | Missing from draft |
-| `codNote` | Payment is due when the order is delivered or collected. | — | Missing from draft |
-| `invalidCart` | A book in your cart is unavailable or exceeds current stock. | — | Missing from draft |
-| `failed` | Your order could not be placed. Your cart has been kept. | — | Missing from draft |
-| `noAddress` | Add a complete shipping address to continue. | — | Missing from draft |
-| `orderNumber` | Order number | — | Missing from draft |
-| `orderDate` | Order date | — | Missing from draft |
-| `status` | Order status | — | Missing from draft |
-| `paymentStatus` | Payment status | — | Missing from draft |
-| `deliveryStatus` | Delivery status | — | Missing from draft |
-| `deliveryInfo` | Delivery details | — | Missing from draft |
-| `paymentInfo` | Payment details | — | Missing from draft |
-| `shippingFee` | Shipping fee | — | Missing from draft |
-| `discount` | Discount | — | Missing from draft |
-| `total` | Total | — | Missing from draft |
-| `orderNotFound` | This order could not be found. | — | Missing from draft |
-| `orderHistory` | Your orders | — | Missing from draft |
-| `emptyOrders` | You have not placed any orders yet. | — | Missing from draft |
-| `retry` | Try again | — | Missing from draft |
-| `status_pending` | Pending | — | Missing from draft |
-| `status_confirmed` | Confirmed | — | Missing from draft |
-| `status_processing` | Processing | — | Missing from draft |
-| `status_ready_for_shipment` | Ready for shipment | — | Missing from draft |
-| `status_shipped` | Shipped | — | Missing from draft |
-| `status_delivered` | Delivered | — | Missing from draft |
-| `status_cancelled` | Cancelled | — | Missing from draft |
-| `status_unpaid` | Unpaid | — | Missing from draft |
-| `status_paid` | Paid | — | Missing from draft |
-| `status_failed` | Failed | — | Missing from draft |
-| `status_refunded` | Refunded | — | Missing from draft |
-| `status_partially_refunded` | Partially refunded | — | Missing from draft |
-| `status_preparing` | Preparing | — | Missing from draft |
-| `status_ready_for_pickup` | Ready for pickup | — | Missing from draft |
-| `status_in_transit` | In transit | — | Missing from draft |
-| `status_out_for_delivery` | Out for delivery | — | Missing from draft |
-| `status_returned` | Returned | — | Missing from draft |
-| `status_pending_payment` | Payment pending verification | — | Missing from draft |
-| `orderItems` | {count} items | — | Missing from draft |
+| `title` | Checkout | መኽፈሊ ስርዓት | Needs review |
+| `introduction` | Confirm your delivery and payment choices. | ናይ ምብጻሕን ክፍሊትን ምርጫታትኩም ኣረጋግጹ። | Needs review |
+| `loading` | Loading checkout options… | ኣማራጺታት ክፍሊት ይጽዕኑ ኣለዉ… | Needs review |
+| `loadError` | Checkout options could not be loaded. | ኣማራጺታት ክፍሊት ክጽዓኑ ኣይከኣሉን። | Needs review |
+| `placeOrder` | Place order | ትእዛዝ ኣቕርቡ | Needs review |
+| `placingOrder` | Placing order… | ትእዛዝ ይቐርብ ኣሎ… | Needs review |
+| `summary` | Order summary | ጽማቝ ትእዛዝ | Needs review |
+| `shipping` | Shipping address | ኣድራሻ መልኣኺ | Needs review |
+| `billing` | Billing address | ኣድራሻ ክፍሊት | Needs review |
+| `sameBilling` | Use shipping address for billing | ንኣድራሻ ክፍሊት እውን ኣድራሻ መልኣኺ ተጠቐሙ | Needs review |
+| `chooseAddress` | Choose a saved address | ዝተዓቀበ ኣድራሻ ምረጹ | Needs review |
+| `newAddress` | Add a new address | ሓድሽ ኣድራሻ ወስኹ | Needs review |
+| `saveAddress` | Save this address to my account | ነዚ ኣድራሻ ኣብ ኣካውንተይ ዓቅቦ | Needs review |
+| `delivery` | Delivery method | ኣገባብ ምብጻሕ | Needs review |
+| `payment` | Payment method | ኣገባብ ክፍሊት | Needs review |
+| `providerType` | Delivery type | ዓይነት ምብጻሕ | Needs review |
+| `paymentType` | Payment type | ዓይነት ክፍሊት | Needs review |
+| `estimated` | Estimated delivery | ዝግመት ግዜ ምብጻሕ | Needs review |
+| `deliveryUnavailable` | No delivery method has a shipping fee configured for this currency. Please contact the store. | ነዚ ባጤራ እዚ ዝተዳለወ ዋጋ ምብጻሕ ዘለዎ ኣገባብ ምብጻሕ የለን። በጃኹም ነቲ ድኳን ተወከሱ። | Needs review |
+| `noDeliveryNeeded` | No delivery method is needed for this digital-only cart. | ነዚ ዲጂታላዊ ጥራይ ዝኾነ ዘንቢል ኣገባብ ምብጻሕ ኣየድልን እዩ። | Needs review |
+| `paymentUnavailable` | No enabled manual payment method is configured. | ዝተዳለወ ብኢድ ዝፍጸም ኣገባብ ክፍሊት የለን። | Needs review |
+| `paymentUnavailableNote` | Card and online gateway payments are not available until their providers are integrated. Only methods configured for manual processing are shown. | ናይ ካርድን ኦንላይንን ክፍሊታት ወሃብቲ ኣገልግሎት ክሳብ ዝተኣሳሰሩ ኣይርከቡን እዮም። ብኢድ ንምስራሕ ዝተዳለዉ ኣገባባት ጥራይ ይርኣዩ ኣለዉ። | Needs review |
+| `deliveryManaged` | Delivery is managed by the store. Tracking details appear only when configured. | ምብጻሕ በቲ ድኳን ይመሓደር። ዝርዝር ምክትታል ምስ ተዳለወ ጥራይ ይርአ። | Needs review |
+| `fulfillmentStatus` | Fulfillment status | ኩነታት ምፍጻም ትእዛዝ | Needs review |
+| `deliveryReference` | Delivery reference | መወከሲ ምብጻሕ | Needs review |
+| `trackingNumber` | Tracking number | ቍጽሪ ምክትታል | Needs review |
+| `externalTracking` | Open carrier tracking | ምክትታል ኣብጻሒ ክፈቱ | Needs review |
+| `shippedAt` | Shipped | ተላኢኹ | Needs review |
+| `deliveredAt` | Delivered | በጺሑ | Needs review |
+| `cancelOrder` | Cancel order | ትእዛዝ ሰርዙ | Needs review |
+| `cancelling` | Cancelling order… | ትእዛዝ ይስረዝ ኣሎ… | Needs review |
+| `confirmCancel` | Cancel this pending order? | ነዚ ኣብ ምጽባይ ዘሎ ትእዛዝ ክትስርዝዎ ዲኹም? | Needs review |
+| `cancelFailed` | The order could not be cancelled. | እቲ ትእዛዝ ክስረዝ ኣይከኣለን። | Needs review |
+| `pendingPayment` | Payment will remain pending until the store verifies it. | እቲ ድኳን ክሳብ ዘረጋግጾ ክፍሊት ኣብ ምጽባይ ክጸንሕ እዩ። | Needs review |
+| `codNote` | Payment is due when the order is delivered or collected. | እቲ ትእዛዝ ምስ በጽሐ ወይ ምስ ተወስደ ክፍሊት ይፍጸም። | Needs review |
+| `invalidCart` | A book in your cart is unavailable or exceeds current stock. | ኣብ ዘንቢልኹም ዘሎ መጽሓፍ ኣይርከብን ወይ ካብ ዘሎ ስቶክ ንላዕሊ እዩ። | Needs review |
+| `failed` | Your order could not be placed. Your cart has been kept. | ትእዛዝኩም ክቐርብ ኣይከኣለን። ዘንቢልኹም ተዓቂቡ ኣሎ። | Needs review |
+| `noAddress` | Add a complete shipping address to continue. | ንምቕጻል ምሉእ ኣድራሻ መልኣኺ ወስኹ። | Needs review |
+| `orderNumber` | Order number | ቍጽሪ ትእዛዝ | Needs review |
+| `orderDate` | Order date | ዕለት ትእዛዝ | Needs review |
+| `status` | Order status | ኩነታት ትእዛዝ | Needs review |
+| `paymentStatus` | Payment status | ኩነታት ክፍሊት | Needs review |
+| `deliveryStatus` | Delivery status | ኩነታት ምብጻሕ | Needs review |
+| `deliveryInfo` | Delivery details | ዝርዝር ምብጻሕ | Needs review |
+| `paymentInfo` | Payment details | ዝርዝር ክፍሊት | Needs review |
+| `shippingFee` | Shipping fee | ክፍሊት መልኣኺ | Needs review |
+| `discount` | Discount | ቅናስ | Needs review |
+| `total` | Total | ጠቕላላ ድምር | Needs review |
+| `orderNotFound` | This order could not be found. | እዚ ትእዛዝ ክርከብ ኣይከኣለን። | Needs review |
+| `orderHistory` | Your orders | ትእዛዛትኩም | Needs review |
+| `emptyOrders` | You have not placed any orders yet. | ክሳብ ሕጂ ዝኾነ ትእዛዝ ኣየቕረብኩምን። | Needs review |
+| `retry` | Try again | እንደገና ፈትኑ | Needs review |
+| `status_pending` | Pending | ኣብ ምጽባይ | Needs review |
+| `status_confirmed` | Confirmed | ተረጋጊጹ | Needs review |
+| `status_processing` | Processing | ኣብ መስርሕ | Needs review |
+| `status_ready_for_shipment` | Ready for shipment | ንምልኣኽ ድሉው | Needs review |
+| `status_shipped` | Shipped | ተላኢኹ | Needs review |
+| `status_delivered` | Delivered | በጺሑ | Needs review |
+| `status_cancelled` | Cancelled | ተሰሪዙ | Needs review |
+| `status_unpaid` | Unpaid | ዘይተኸፍለ | Needs review |
+| `status_paid` | Paid | ተኸፊሉ | Needs review |
+| `status_failed` | Failed | ኣይተሳኽዐን | Needs review |
+| `status_refunded` | Refunded | ገንዘብ ተመሊሱ | Needs review |
+| `status_partially_refunded` | Partially refunded | ብኸፊል ተመሊሱ | Needs review |
+| `status_preparing` | Preparing | ይዳሎ ኣሎ | Needs review |
+| `status_ready_for_pickup` | Ready for pickup | ንምውሳድ ድሉው | Needs review |
+| `status_in_transit` | In transit | ኣብ መንገዲ | Needs review |
+| `status_out_for_delivery` | Out for delivery | ንምብጻሕ ወጺኡ | Needs review |
+| `status_returned` | Returned | ተመሊሱ | Needs review |
+| `status_pending_payment` | Payment pending verification | ክፍሊት ምርግጋጽ ይጽበ ኣሎ | Needs review |
+| `orderItems` | {count} items | {count} ንብረታት | Needs review |
 
 ## information
 
 | Key | English wording | Tigrinya draft | Review status |
 | --- | --- | --- | --- |
-| `aboutTitle` | About Meadi Store | ብዛዕባ መዓዲ ስቶር | Needs review |
-| `aboutBody` | Meadi Store is an online bookstore for Tigrinya books. Explore available titles in the catalog. | መዓዲ ስቶር መጻሕፍቲ ትግርኛ ዝቐርበሉ ናይ ኢንተርነት ድኳን መጻሕፍቲ እዩ። ኣብ ካታሎግና ዘለዉ መጻሕፍቲ ዳህስሱ። | Needs review |
+| `aboutTitle` | About Meadi Store | ብዛዕባ መኣዲ ስቶር | Needs review |
+| `aboutBody` | Meadi Store is an online bookstore for Tigrinya books. Explore available titles in the catalog. | መኣዲ ስቶር መጻሕፍቲ ትግርኛ ዝቐርበሉ ናይ ኢንተርነት ድኳን መጻሕፍቲ እዩ። ኣብ ካታሎግና ዘለዉ መጻሕፍቲ ዳህስሱ። | Needs review |
 | `contactTitle` | Contact | ርኸቡና | Needs review |
 | `contactBody` | Use the contact details below when they are published. | እቲ ኣብ ታሕቲ ዝቐርብ ሓበሬታ ርክብ ምስ ተሓትመ ተጠቐሙሉ። | Needs review |
 | `contactMissing` | Contact details have not been published yet. | ሓበሬታ ርክብ ገና ኣይተሓትመን። | Needs review |
-| `contactChannels` | Contact channels | — | Missing from draft |
-| `contactWhatsApp` | WhatsApp | — | Missing from draft |
-| `contactInstagram` | Instagram | — | Missing from draft |
-| `contactFacebook` | Facebook | — | Missing from draft |
-| `contactTelegram` | Telegram | — | Missing from draft |
-| `contactEmail` | Email | — | Missing from draft |
+| `contactChannels` | Contact channels | መስመራት ርክብ | Needs review |
+| `contactWhatsApp` | WhatsApp | ዋትስኣፕ (WhatsApp) | Needs review |
+| `contactInstagram` | Instagram | ኢንስታግራም (Instagram) | Needs review |
+| `contactFacebook` | Facebook | ፌስቡክ (Facebook) | Needs review |
+| `contactTelegram` | Telegram | ቴሌግራም (Telegram) | Needs review |
+| `contactEmail` | Email | ኢመይል | Needs review |
 | `faqTitle` | Frequently asked questions | ብተደጋጋሚ ዝሕተቱ ሕቶታት | Needs review |
 | `faqBody` | Answers to common questions are being prepared. | ንልሙዳት ሕቶታት ዝምልከቱ መልስታት ኣብ ምድላው እዮም። | Needs review |
 | `privacyTitle` | Privacy policy | ፖሊሲ ምስጢራዊነት | Needs review |
-| `privacyBody` | When you request bookstore news, we store your email address and consent while confirmation is pending. We send newsletter messages only after you confirm. Each newsletter email includes a link to unsubscribe. The full privacy policy is still being prepared. | — | Missing from draft |
+| `privacyBody` | When you request bookstore news, we store your email address and consent while confirmation is pending. We send newsletter messages only after you confirm. Each newsletter email includes a link to unsubscribe. The full privacy policy is still being prepared. | ዜና ድኳን መጻሕፍቲ ክትሓቱ ከለኹም፡ ምርግጋጽ ክሳብ ዝዛዘም ኣድራሻ ኢመይልኩምን ፍቓድኩምን ንዕቅብ ኢና። መልእኽቲ ዜና እንሰድድ ድሕሪ ምርግጋጽኩም ጥራይ እዩ። ነፍሲ ወከፍ ናይ ዜና ኢመይል ምዝገባ ንምቁራጽ ዝሕግዝ ሊንክ ኣለዎ። ምሉእ ፖሊሲ ምስጢራዊነት ገና ኣብ ምድላው እዩ። | Needs review |
 | `termsTitle` | Terms of use | ቅድመ ኩነታት ኣጠቓቕማ | Needs review |
 | `termsBody` | The terms of use have not been published yet. | ቅድመ ኩነታት ኣጠቓቕማ ገና ኣይተሓትመን። | Needs review |
 | `accountTitle` | Customer account | ኣካውንት ዓሚል | Needs review |
 | `accountBody` | The customer account page is being prepared. | ገጽ ኣካውንት ዓሚል ኣብ ምድላው እዩ። | Needs review |
-| `cartTitle` | Shopping cart | ቅርጫት ዕዳጋ | Needs review |
-| `cartBody` | Shopping cart and checkout are not available yet. | ቅርጫት ዕዳጋን መኽፈሊ ስርዓትን ገና ኣይተዳለዉን። | Needs review |
+| `cartTitle` | Shopping cart | ዘንቢል | Needs review |
+| `cartBody` | Shopping cart and checkout are not available yet. | ዘንቢልን መኽፈሊ ስርዓትን ገና ኣይተዳለዉን። | Needs review |
 | `returnHome` | Return home | ናብ መበገሲ ገጽ ተመለሱ። | Needs review |
 
 ## customer
@@ -362,7 +362,7 @@ Review and correct each draft row before launch. `ti: null` means the draft has 
 | `created` | Registered | ዝተመዝገበሉ | Needs review |
 | `noAddresses` | No saved addresses yet. | ክሳብ ሕጂ ዝተዓቀበ ኣድራሻ የለን። | Needs review |
 | `loginHelp` | Use your verified email address and password. | ዝተረጋገጸ ኣድራሻ ኢመይልካን ፓስዎርድካን ተጠቐም። | Needs review |
-| `passwordPolicy` | Use at least 15 characters for your password. | ንፓስዎርድካ እንተወሓደ 15 ፊደላት ወይ ምልክታት ተጠቐም። | Needs review |
+| `passwordPolicy` | Use at least 8 characters for your password. | ንፓስዎርድካ እንተወሓደ 8 ፊደላት ወይ ምልክታት ተጠቐም። | Needs review |
 | `registrationReceived` | Registration received. Your verification email is queued for delivery. | ምዝገባ ተቐቢልና ኣለና። ናይ መረጋገጺ ኢመይልካ ንምልኣኽ ተዳልዩ ኣሎ። | Needs review |
 | `emailUnavailable` | Registration received, but email delivery is not configured. Verification is required before login. | ምዝገባ ተቐቢልና ኣለና፣ ግን ምልኣኽ ኢመይል ኣይተዳለወን። ቅድሚ ምእታውካ ምርግጋጽ የድሊ እዩ። | Needs review |
 | `verificationSent` | If this account is eligible, a verification email will be sent. | እዚ ኣካውንት እዚ ብቑዕ እንተኾይኑ፣ ናይ መረጋገጺ ኢመይል ክስደድ እዩ። | Needs review |
@@ -377,7 +377,7 @@ Review and correct each draft row before launch. `ti: null` means the draft has 
 | `invalidEmail` | Enter a valid email address. | ትኽክለኛ ኣድራሻ ኢመይል ኣእቱ። | Needs review |
 | `invalidPhone` | Enter a phone number with at least seven digits. | እንተወሓደ ሸውዓተ ኣሃዛት ዘለዎ ቍጽሪ ተሌፎን ኣእቱ። | Needs review |
 | `mismatch` | Passwords do not match. | ፓስዎርዳት ኣይመሳሰሉን እዮም። | Needs review |
-| `weakPassword` | Password must be between 15 and 128 characters. | ፓስዎርድ ኣብ መንጎ 15ን 128ን ፊደላት ወይ ምልክታት ክኸውን ኣለዎ። | Needs review |
+| `weakPassword` | Password must be between 8 and 128 characters. | ፓስዎርድ ኣብ መንጎ 8ን 128ን ፊደላት ወይ ምልክታት ክኸውን ኣለዎ። | Needs review |
 | `loginFailed` | Login failed. Check your credentials or account verification status. | ምእታው ኣይተሳኽዐን። መእተዊ ሓበሬታኻ ወይ ኩነታት ምርግጋጽ ኣካውንትካ ኣረጋግጽ። | Needs review |
 | `requestFailed` | The request failed. Please try again. | እቲ ሕቶ ኣይተሳኽዐን። በጃኻ እንደገና ፈትን። | Needs review |
 | `loading` | Loading your account… | ኣካውንትካ ይጽዕን ኣሎ… | Needs review |

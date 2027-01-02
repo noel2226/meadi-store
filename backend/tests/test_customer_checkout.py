@@ -1,4 +1,6 @@
 """End-to-end customer checkout contract and transaction tests."""
+from werkzeug.http import parse_cookie
+
 import pytest
 from sqlmodel import Session, select
 
@@ -31,7 +33,7 @@ def seed_customer(client, provision_user, engine, email):
     login = auth_client.post("/api/auth/login", json={"email": email, "password": password})
     assert login.status_code == 200
     return account_id, {"Authorization": f"Bearer {token}",
-                        "X-CSRF-Token": issue_csrf_token(login.json["access_token"])}
+                        "X-CSRF-Token": issue_csrf_token(parse_cookie(login.headers["Set-Cookie"])["meadi_session"])}
 
 
 def create_catalog_book(admin_client, book):

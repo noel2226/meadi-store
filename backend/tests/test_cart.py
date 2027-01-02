@@ -1,5 +1,7 @@
 """Customer cart ownership, pricing, stock validation and guest merge."""
 
+from werkzeug.http import parse_cookie
+
 import pytest
 from sqlmodel import Session, select
 
@@ -29,7 +31,7 @@ def login_customer(client, provision_user, email):
     login_client = client.application.test_client(use_cookies=False)
     response = login_client.post("/api/auth/login", json={"email": email, "password": password})
     assert response.status_code == 200
-    return {"Authorization": f"Bearer {token}", "X-CSRF-Token": issue_csrf_token(response.json["access_token"])}
+    return {"Authorization": f"Bearer {token}", "X-CSRF-Token": issue_csrf_token(parse_cookie(response.headers["Set-Cookie"])["meadi_session"])}
 
 
 def test_guest_merge_persistence_current_pricing_currency_and_stock(client, admin_client, engine, book, provision_user):

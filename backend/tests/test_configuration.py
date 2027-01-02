@@ -148,3 +148,14 @@ def test_partial_admin_credentials_are_rejected(partial):
             _env_file=None, app_env="development",
             database_url="postgresql+psycopg://localhost/unused", **partial,
         )
+
+
+@pytest.mark.parametrize("length,accepted", [(7, False), (8, False), (14, False), (15, True), (128, True), (129, False)])
+def test_admin_bootstrap_password_policy_is_unchanged(length, accepted):
+    values = dict(_env_file=None, database_url="postgresql+psycopg://localhost/unused",
+                  admin_username="operator", admin_email="admin@example.org", admin_password="x" * length)
+    if accepted:
+        assert len(Settings(**values).admin_password.get_secret_value()) == length
+    else:
+        with pytest.raises(ValidationError):
+            Settings(**values)

@@ -32,6 +32,7 @@ LOCK_DURATION = timedelta(minutes=15)
 MAX_FAILURES = 5
 PASSWORD_METHOD = "scrypt:32768:8:3"
 MIN_PASSWORD_LENGTH = 15
+MIN_CUSTOMER_PASSWORD_LENGTH = 8
 MAX_PASSWORD_LENGTH = 128
 SESSION_COOKIE_NAME = "meadi_session"
 CSRF_COOKIE_NAME = "meadi_csrf"
@@ -96,6 +97,7 @@ def normalized_email(value: str) -> str:
 
 AccountEmail = Annotated[str, AfterValidator(normalized_email), Field(json_schema_extra={"format": "email"})]
 NewPassword = Annotated[SecretStr, Field(min_length=MIN_PASSWORD_LENGTH, max_length=MAX_PASSWORD_LENGTH)]
+CustomerPassword = Annotated[SecretStr, Field(min_length=MIN_CUSTOMER_PASSWORD_LENGTH, max_length=MAX_PASSWORD_LENGTH)]
 
 
 def hash_password(password: str) -> str:
@@ -329,8 +331,8 @@ def create_user_command(email: str) -> None:
     never through this command.
     """
     password = click.prompt("Password", hide_input=True, confirmation_prompt=True)
-    if not MIN_PASSWORD_LENGTH <= len(password) <= MAX_PASSWORD_LENGTH:
-        raise click.ClickException(f"Use a password between {MIN_PASSWORD_LENGTH} and {MAX_PASSWORD_LENGTH} characters.")
+    if not MIN_CUSTOMER_PASSWORD_LENGTH <= len(password) <= MAX_PASSWORD_LENGTH:
+        raise click.ClickException(f"Use a password between {MIN_CUSTOMER_PASSWORD_LENGTH} and {MAX_PASSWORD_LENGTH} characters.")
     try:
         if not create_account(email, password, role="customer"):
             raise click.ClickException("An account already uses that email.")

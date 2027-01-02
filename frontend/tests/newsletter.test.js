@@ -8,7 +8,7 @@ import { translations } from "../src/features/storefront/translations.js";
 import { subscribeNewsletter, confirmNewsletter, unsubscribeNewsletter } from "../src/services/newsletterService.js";
 import { exportNewsletterSubscribers, getNewsletterSubscriber, listNewsletterSubscribers } from "../src/services/newsletterAdminService.js";
 
-test("newsletter form renders email and explicit consent with centralized pending translations", async () => {
+test("newsletter form renders email and explicit consent with Tigrinya before English", async () => {
   const root = fileURLToPath(new URL("..", import.meta.url));
   const vite = await createServer({ root, server: { middlewareMode: true }, appType: "custom", logLevel: "silent" });
   try {
@@ -17,8 +17,10 @@ test("newsletter form renders email and explicit consent with centralized pendin
     assert.match(html, /type="email"/);
     assert.match(html, /type="checkbox"/);
     assert.match(html, /disabled=""/);
-    assert.equal(translations.newsletter.consent.ti, null);
-    assert.equal(translations.newsletter.confirmSuccess.ti, null);
+    assert.ok(translations.newsletter.consent.ti);
+    assert.ok(translations.newsletter.confirmSuccess.ti);
+    assert.ok(html.includes(translations.newsletter.consent.ti));
+    assert.ok(html.indexOf(translations.newsletter.consent.ti) < html.indexOf(translations.newsletter.consent.en));
   } finally { await vite.close(); }
 });
 

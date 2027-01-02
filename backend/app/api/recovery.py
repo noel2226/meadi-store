@@ -5,7 +5,7 @@ from flask.cli import with_appcontext
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.core.auth import AccountEmail, NewPassword
+from app.core.auth import AccountEmail, CustomerPassword
 from app.core.recovery import confirm_password_reset, request_password_reset, send_pending_resets
 
 
@@ -19,7 +19,7 @@ class ResetRequest(BaseModel):
 
 class ResetConfirmation(ResetRequest):
     code: SecretStr = Field(min_length=1, max_length=128)
-    new_password: NewPassword
+    new_password: CustomerPassword
 
 
 class ResetAcknowledgement(BaseModel):

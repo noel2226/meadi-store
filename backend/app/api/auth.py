@@ -1,5 +1,3 @@
-from typing import Literal
-
 import click
 from apiflask import APIBlueprint, abort
 from flask import current_app, g, request
@@ -8,11 +6,12 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.recovery import recovery_bp
+from app.core.rate_limits import consume_auth_quota
 from app.schemas.customer import Name, Phone
 from app.core.verification import confirm_email_verification, request_email_verification, send_pending_verifications
 from app.core.auth import (
     CSRF_COOKIE_NAME, MAX_PASSWORD_LENGTH, SESSION_COOKIE_NAME, SESSION_LIFETIME,
-    AccountEmail, NewPassword, bearer_auth, create_account, issue_csrf_token,
+    AccountEmail, CustomerPassword, bearer_auth, create_account, issue_csrf_token,
     issue_token, revoke_session,
 )
 
@@ -28,7 +27,7 @@ class LoginRequest(BaseModel):
 
 
 class RegisterRequest(LoginRequest):
-    password: NewPassword
+    password: CustomerPassword
     first_name: Name | None = None
     last_name: Name | None = None
     phone: Phone | None = None
@@ -39,15 +38,26 @@ class RegistrationResponse(BaseModel):
     verification_available: bool = False
 
 
-class TokenResponse(BaseModel):
-    access_token: str
-    token_type: Literal["Bearer"]
+class SessionResponse(BaseModel):
     expires_in: int
 
 
 @auth_bp.before_request
 def limit_auth_body():
     request.max_content_length = 4096
+    if request.method != "POST":
+        return
+    scope = {"auth.login": "login", "auth.register": "registration"}.get(request.endpoint)
+    if scope is None:
+        return
+    settings = current_app.extensions["meadi_settings"]
+    retry = consume_auth_quota(
+        scope, request.remote_addr or "unknown",
+        getattr(settings, f"auth_{scope}_limit"),
+        getattr(settings, f"auth_{scope}_window_seconds"),
+    )
+    if retry:
+        abort(429, "Too many attempts. Please try again later.", headers={"Retry-After": str(retry)})
 
 
 def session_cookie_parameters() -> dict:
@@ -107,10 +117,10 @@ def manage_session_cookie(response):
 
 @auth_bp.post("/login")
 @auth_bp.input(LoginRequest)
-@auth_bp.output(TokenResponse)
-@auth_bp.doc(responses=[401])
+@auth_bp.output(SessionResponse)
+@auth_bp.doc(responses=[401, 429])
 def login(json_data: LoginRequest):
-    """Exchange account credentials for a temporary bearer token."""
+    """Authenticate using an HttpOnly session cookie."""
     token = issue_token(json_data.email, json_data.password.get_secret_value())
     if token is None:
         abort(401, "Invalid email or password.")
@@ -118,12 +128,13 @@ def login(json_data: LoginRequest):
     # which reads both tokens from the request-scoped application context.
     g.session_token = token
     g.csrf_token = issue_csrf_token(token)
-    return TokenResponse(access_token=token, token_type="Bearer", expires_in=int(SESSION_LIFETIME.total_seconds()))
+    return SessionResponse(expires_in=int(SESSION_LIFETIME.total_seconds()))
 
 
 @auth_bp.post("/register")
 @auth_bp.input(RegisterRequest)
 @auth_bp.output(RegistrationResponse, status_code=202)
+@auth_bp.doc(responses=[429])
 def register(json_data: RegisterRequest):
     """Register a customer. Existing accounts receive the same acknowledgement."""
     available = current_app.extensions["meadi_settings"].recovery_configured

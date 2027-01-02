@@ -1,5 +1,7 @@
 """Portable API tests, with an optional disposable real PostgreSQL cluster."""
 
+from werkzeug.http import parse_cookie
+
 import secrets
 from pathlib import Path
 import shutil
@@ -55,9 +57,9 @@ def provision_user(engine):
         login_client = client.application.test_client(use_cookies=False)
         response = login_client.post("/api/auth/login", json={"email": email, "password": password})
         assert response.status_code == 200, response.text
-        assert response.json["token_type"].lower() == "bearer" and response.json["expires_in"] > 0
+        assert response.json["expires_in"] > 0 and "access_token" not in response.json
         assert response.cache_control.no_store
-        return password, response.json["access_token"]
+        return password, parse_cookie(response.headers["Set-Cookie"])["meadi_session"]
 
     return provision
 

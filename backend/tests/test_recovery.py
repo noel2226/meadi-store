@@ -1,3 +1,4 @@
+from werkzeug.http import parse_cookie
 from datetime import UTC, datetime, timedelta
 
 from pydantic import SecretStr
@@ -6,7 +7,8 @@ from sqlmodel import Session, select
 
 from app.core import recovery
 from app.core.mail import MailDeliveryError
-from app.models.identity import Account, PasswordReset
+from app.models.identity import AccessSession, Account, PasswordReset
+from werkzeug.security import check_password_hash
 
 
 REQUEST = "/api/auth/password-reset/request"
@@ -39,12 +41,39 @@ def confirm(client, email, code):
     return client.post(CONFIRM, json={"email": email, "code": code, "new_password": NEW_PASSWORD})
 
 
+@pytest.mark.parametrize("role,length,status", [
+    ("customer", 7, 422), ("customer", 8, 204),
+    ("customer", 128, 204), ("customer", 129, 422),
+    ("admin", 7, 422), ("admin", 8, 400), ("admin", 14, 400),
+    ("admin", 15, 204), ("admin", 128, 204), ("admin", 129, 422),
+])
+def test_reset_customer_boundaries_preserve_admin_policy(client, engine, provision_user, mailbox, role, length, status):
+    email = "password-boundary@example.org"
+    old_password, _ = provision_user(client, email, role)
+    assert client.post(REQUEST, json={"email": email}).status_code == 202
+    deliver(client)
+    code = mailbox[0][1]
+    body = {"email": email, "code": code, "new_password": "x" * length}
+    assert client.post(CONFIRM, json=body).status_code == status
+    with Session(engine) as db:
+        account = db.exec(select(Account).where(Account.email == email)).one()
+        assert check_password_hash(account.password_hash, body["new_password"] if status == 204 else old_password)
+        assert account.password_hash.startswith("scrypt:")
+        sessions = db.exec(select(AccessSession).where(AccessSession.account_id == account.id)).all()
+        assert bool(sessions) == (status != 204)
+    if status == 204:
+        assert client.post(CONFIRM, json=body).status_code == 400
+    else:
+        # Rejected lengths must neither consume the code nor revoke sessions.
+        assert client.post(CONFIRM, json=body | {"new_password": NEW_PASSWORD}).status_code == 204
+
+
 @pytest.mark.parametrize("role", ["customer", "admin"])
 def test_reset_changes_password_and_revokes_all_old_sessions(client, provision_user, mailbox, caplog, role):
     email = "reader@example.org"
     password, first = provision_user(client, email, role)
     credentials = {"email": email, "password": password}
-    second = client.post("/api/auth/login", json=credentials).json["access_token"]
+    second = parse_cookie(client.post("/api/auth/login", json=credentials).headers["Set-Cookie"])["meadi_session"]
     _, other_account_token = provision_user(client, "another@example.org")
     response = client.post(REQUEST, json={"email": email.upper()})
     assert response.status_code == 202 and response.cache_control.no_store
@@ -71,7 +100,7 @@ def test_reset_changes_password_and_revokes_all_old_sessions(client, provision_u
     assert bearer_client.get("/api/admin/books", headers=other_headers).status_code == 403
     assert bearer_client.post("/api/auth/logout", headers=other_headers).status_code == 204
     assert bearer_client.get("/api/admin/books", headers=other_headers).status_code == 401
-    token = client.post("/api/auth/login", json={"email": email, "password": NEW_PASSWORD}).json["access_token"]
+    token = parse_cookie(client.post("/api/auth/login", json={"email": email, "password": NEW_PASSWORD}).headers["Set-Cookie"])["meadi_session"]
     assert client.get("/api/admin/books", headers={"Authorization": f"Bearer {token}"}).status_code == (
         200 if role == "admin" else 403
     )

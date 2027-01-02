@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BilingualCopy } from "./BilingualText.jsx";
 import { text } from "./translations.js";
+import { isValidCustomerPassword } from "./passwordPolicy.js";
 import { useCustomer } from "./CustomerContext.jsx";
 import { updateCustomerProfile, changeCustomerPassword, addCustomerAddress, updateCustomerAddress, deleteCustomerAddress, getCustomerProfile } from "../../services/customerAccountService.js";
 
@@ -57,7 +58,7 @@ export default function CustomerAccount({ mode = "account" }) {
   async function savePassword(event) {
     event.preventDefault();
     if (pending) return;
-    if (passwords.new_password.length < 15 || passwords.new_password.length > 128) { setError(text("customer", "weakPassword")); return; }
+    if (!isValidCustomerPassword(passwords.new_password)) { setError(text("customer", "weakPassword")); return; }
     if (passwords.new_password !== passwords.confirm_password) { setError(text("customer", "mismatch")); return; }
     setPending(true); setError("");
     try {

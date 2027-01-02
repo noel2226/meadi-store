@@ -8,6 +8,19 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import * as account from "../src/services/customerAccountService.js";
 import { translations } from "../src/features/storefront/translations.js";
+import { isValidCustomerPassword } from "../src/features/storefront/passwordPolicy.js";
+
+test("customer password validation accepts 8 through 128 characters", () => {
+  for (const [length, accepted] of [[7, false], [8, true], [128, true], [129, false]]) {
+    assert.equal(isValidCustomerPassword("x".repeat(length)), accepted);
+    assert.equal(isValidCustomerPassword("🔐".repeat(length)), accepted);
+  }
+  assert.equal(isValidCustomerPassword(""), false);
+  assert.match(translations.customer.passwordPolicy.en, /at least 8 characters/);
+  assert.match(translations.customer.weakPassword.en, /between 8 and 128/);
+  assert.ok(translations.customer.passwordPolicy.ti.includes("8"));
+  assert.ok(translations.customer.weakPassword.ti.includes("8ን 128ን"));
+});
 
 test("customer requests use cookies, CSRF and owned URLs without exposing session tokens", async (t) => {
   const old = Object.getOwnPropertyDescriptor(globalThis, "document");

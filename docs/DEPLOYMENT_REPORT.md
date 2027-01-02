@@ -1,3 +1,5 @@
+[Security release requirements](SECURITY_DEPLOYMENT.md) cover the current cookie login contract, shared authentication quotas, SMTP diagnostics, and staging checks. Apply these alongside the deployment steps below.
+
 # Meadi backend deployment report
 
 Meadi serves its bilingual bookstore catalog through one APIFlask application under Passenger. The customer website reads the active catalog. The admin dashboard authenticates to the same API to manage books. PostgreSQL stores the books, accounts and sessions. A release operator applies Alembic revisions before switching application versions.
@@ -58,15 +60,17 @@ After migrating, grant the Passenger database login the privileges below in the 
 | Target database and schema | `CONNECT` on the database and `USAGE` on the schema |
 | `book` and its ID sequence | `SELECT, INSERT, UPDATE, DELETE` on the table and `USAGE` on the sequence |
 | `meadi_account` | `SELECT` on the table and column-level `UPDATE (failed_attempts, locked_until)` for sign-in throttling |
+| `reset_rate_limit` | `SELECT, INSERT, UPDATE, DELETE` for shared authentication and recovery quotas |
 | `access_session` | `SELECT, INSERT, DELETE` to verify, issue and revoke sessions |
 
-Use a separate provisioning login with `SELECT, INSERT` on `meadi_account` and `USAGE` on its ID sequence, in addition to database and schema access. Keep its credentials in the operator's process. Run the following command with the application environment's interpreter and a private, interactive terminal. It prompts for the operator's password and confirmation.
+The single administrator is provisioned from the private administrator environment settings on startup. Existing matching administrator credentials are preserved. The worker needs the provisioning privileges on initial bootstrap; customer registration also needs account/profile INSERT access. There is no CLI option to create additional administrators.
 
 ```bash
-python -m flask --app wsgi:application create-user catalog-editor --role admin
+# Configure ADMIN_USERNAME, ADMIN_EMAIL and ADMIN_PASSWORD privately in
+# the Passenger environment before first startup; restart after migration.
 ```
 
-If the account has no interactive terminal, the same CLI can run from a trusted operator machine with provider-authorized TLS access to that database, or through a private console provided by TrueHost. The app has no public bootstrap or role-assignment endpoint.
+Set these values through Setup Python App environment configuration or the private backend .env. Never publish them in the frontend. The app has no public administrator registration or role-assignment endpoint.
 
 ## 5. Restart and verify
 

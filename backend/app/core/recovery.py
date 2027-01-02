@@ -9,7 +9,7 @@ from sqlalchemy import delete
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, col, select
 
-from app.core.auth import hash_password
+from app.core.auth import MAX_PASSWORD_LENGTH, MIN_CUSTOMER_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, hash_password
 from app.core.config import Settings
 from app.core.database import get_session
 from app.core.mail import MailDeliveryError, send_reset_code
@@ -277,6 +277,11 @@ def confirm_password_reset(email: str, code: str, new_password: str, remote_addr
     if not hmac.compare_digest(reset.code_digest, _code_digest(settings, code)):
         reset.failed_attempts += 1
         session.commit()
+        return False
+    # Recovery serves both roles. The shared request accepts customer lengths,
+    # but only a valid code can reach this role-specific policy check.
+    minimum = MIN_PASSWORD_LENGTH if account.role == "admin" else MIN_CUSTOMER_PASSWORD_LENGTH
+    if not minimum <= len(new_password) <= MAX_PASSWORD_LENGTH:
         return False
     account.password_hash = hash_password(new_password)
     account.failed_attempts = 0

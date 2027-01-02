@@ -1,5 +1,7 @@
 """Customer administration, address ownership, and session safety."""
 
+from werkzeug.http import parse_cookie
+
 from sqlmodel import Session, select
 
 from app.models.customer import Customer, CustomerAddress
@@ -92,7 +94,7 @@ def test_suspension_revokes_existing_customer_session(admin_client, engine):
     customer_client = admin_client.application.test_client(use_cookies=False)
     login = customer_client.post("/api/auth/login", json={"email": "selam@example.org", "password": password})
     assert login.status_code == 200
-    token = login.json["access_token"]
+    token = parse_cookie(login.headers["Set-Cookie"])["meadi_session"]
     assert admin_client.get(f"/api/admin/customers/{created['id']}").json["last_login_at"]
     assert admin_client.patch(f"/api/admin/customers/{created['id']}/status",
                               json={"status": "suspended"}).status_code == 200

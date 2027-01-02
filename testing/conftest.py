@@ -1,5 +1,7 @@
 """Isolated order tests use the same Flask factory and a disposable database."""
 
+from werkzeug.http import parse_cookie
+
 import secrets
 
 import pytest
@@ -45,7 +47,7 @@ def signed_in(engine, client):
         auth_client = client.application.test_client(use_cookies=False)
         response = auth_client.post("/api/auth/login", json={"email": email, "password": password})
         assert response.status_code == 200, response.text
-        auth_client.environ_base["HTTP_AUTHORIZATION"] = f"Bearer {response.json['access_token']}"
+        auth_client.environ_base["HTTP_AUTHORIZATION"] = f"Bearer {parse_cookie(response.headers['Set-Cookie'])['meadi_session']}"
         return auth_client, account_id
     return sign_in
 

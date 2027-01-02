@@ -7,7 +7,7 @@ from sqlalchemy import delete
 from sqlmodel import col
 from werkzeug.security import check_password_hash
 
-from app.core.auth import NewPassword, bearer_auth, hash_password
+from app.core.auth import CustomerPassword, bearer_auth, hash_password
 from app.core.auth import CSRF_COOKIE_NAME, SESSION_COOKIE_NAME
 from app.api.auth import csrf_cookie_parameters, session_cookie_parameters
 from app.core.database import get_session
@@ -54,7 +54,7 @@ class ProfileUpdate(BaseModel):
 class PasswordChange(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
     current_password: SecretStr = Field(min_length=1)
-    new_password: NewPassword
+    new_password: CustomerPassword
 
 
 class CartAdd(BaseModel):

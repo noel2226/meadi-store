@@ -1,11 +1,15 @@
 """SMTP delivery for the private mail worker."""
 
+import logging
 import smtplib
 import ssl
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 
 from app.core.config import Settings
+
+
+logger = logging.getLogger(__name__)
 
 
 class MailDeliveryError(Exception):
@@ -20,11 +24,15 @@ def _deliver(settings: Settings, message: EmailMessage) -> None:
     because it can quote the recipient, credentials or message body.
     """
     if not (settings.smtp_host and settings.smtp_from_email):
+        logger.warning("Mail configuration incomplete: SMTP host or sender missing.")
         raise MailDeliveryError("SMTP delivery failed.")
     if bool(settings.smtp_username) != bool(settings.smtp_password):
+        logger.warning("Mail configuration incomplete: SMTP credentials must be configured together.")
         raise MailDeliveryError("SMTP delivery failed.")
-    tls = ssl.create_default_context()
+    stage = "tls_context"
     try:
+        tls = ssl.create_default_context()
+        stage = "connect"
         if settings.smtp_security == "ssl":
             connection = smtplib.SMTP_SSL(
                 settings.smtp_host, settings.smtp_port, timeout=10, context=tls
@@ -33,13 +41,21 @@ def _deliver(settings: Settings, message: EmailMessage) -> None:
             connection = smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10)
         with connection as smtp:
             if settings.smtp_security == "starttls":
+                stage = "starttls"
                 smtp.starttls(context=tls)
             if settings.smtp_username:
+                stage = "authenticate"
                 smtp.login(settings.smtp_username, settings.smtp_password.get_secret_value())
+            stage = "transmit"
             smtp.send_message(message)
-    except (OSError, smtplib.SMTPException, UnicodeError):
-        # Relay error text can quote the recipient, credentials or message body.
-        raise MailDeliveryError("SMTP delivery failed.") from None
+            stage = "close"
+    except (OSError, smtplib.SMTPException, UnicodeError) as error:
+        # Never log raw exception text, recipient maps, or tracebacks: SMTP
+        # replies can contain credentials, recipients and message content.
+        code = getattr(error, "smtp_code", None)
+        logger.warning("Mail transport failed (stage=%s, type=%s, smtp_code=%s).",
+                       stage, type(error).__name__, code if type(code) is int else "unknown")
+        raise MailDeliveryError("SMTP delivery failed.") from error
 
 
 def _compose(settings: Settings, email: str, subject: str, body: str) -> EmailMessage:

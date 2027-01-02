@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { translations } from "../src/features/storefront/translations.js";
 
 const lines = ["# Storefront Tigrinya translation approval checklist", "",
-  "The Tigrinya wording in `src/features/storefront/translations.js` comes from the user-supplied static translation draft. It is displayed for review, not approved final copy.",
+  "The Tigrinya wording in `src/features/storefront/translations.js` comes from the user-supplied static translation draft and `missing_tigrinya_translations.txt`. It is displayed for review, not approved final copy.",
   "Review and correct each draft row before launch. `ti: null` means the draft has no translation; the site shows English alone for that key.", ""];
 for (const [section, entries] of Object.entries(translations)) {
   lines.push(`## ${section}`, "", "| Key | English wording | Tigrinya draft | Review status |", "| --- | --- | --- | --- |",
