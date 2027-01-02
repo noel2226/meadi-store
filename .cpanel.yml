@@ -11,7 +11,34 @@ deployment:
       node --version
       npm --version
       # Install from package-lock.json, including Vite's build dependencies.
-      (cd frontend && npm ci --include=dev && npm run build)
+      (
+        cd frontend
+        pwd
+        ls -l package.json package-lock.json || true
+        for FILE in package.json package-lock.json; do
+          if [ ! -f "$FILE" ] || [ ! -s "$FILE" ]; then
+            echo "ERROR: $FILE is missing, empty, or not a regular file." >&2
+            exit 1
+          fi
+        done
+        node -e '
+          const fs = require("node:fs");
+          let lock;
+          try {
+            lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8"));
+          } catch {
+            console.error("ERROR: package-lock.json is unreadable or contains invalid JSON.");
+            process.exit(1);
+          }
+          if (!lock || !Number.isInteger(lock.lockfileVersion) || lock.lockfileVersion < 1) {
+            console.error("ERROR: package-lock.json has a missing or invalid lockfileVersion.");
+            process.exit(1);
+          }
+          console.log("package-lock.json lockfileVersion:", lock.lockfileVersion);
+        '
+        npm ci --include=dev
+        npm run build
+      )
       test -f frontend/dist/index.html
       # Reject environment files, Git metadata, and links in generated output.
       UNSAFE_OUTPUT=$(find frontend/dist \( -name '.env*' -o -name '.git' -o -type l \) -print -quit)
