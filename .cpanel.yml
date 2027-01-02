@@ -2,16 +2,30 @@
 deployment:
   tasks:
     - |
-      set -eu
-      source /home/meadisto/nodevenv/node-build-env/24/bin/activate && cd /home/meadisto/node-build-env
+      set -e
+
+      # Return to the cloned Meadi Store repository.
+      cd /home/meadisto/repositories/meadi-store-deployment
+
+      # Activate the Node.js 24 environment.
+      source /home/meadisto/nodevenv/node-build-env/24/bin/activate
+
+      # Enable strict unset-variable checking after activation.
+      set -u
+
       export DEPLOYPATH=/home/meadisto/public_html/
-      command -v node >/dev/null || { echo "Node.js is required in the deployment PATH." >&2; exit 1; }
-      command -v npm >/dev/null || { echo "npm is required in the deployment PATH." >&2; exit 1; }
-      # Install from package-lock.json, including Vite's build dependencies.
+
+      node --version
+      npm --version
+
+      command -v node >/dev/null
+      command -v npm >/dev/null
+
       (cd frontend && npm ci --include=dev && npm run build)
+
       test -f frontend/dist/index.html
-      # Reject environment files, Git metadata, and links in generated output.
+
       UNSAFE_OUTPUT=$(find frontend/dist \( -name '.env*' -o -name '.git' -o -type l \) -print -quit)
       test -z "$UNSAFE_OUTPUT"
-      # Merge the complete build output without deleting unrelated files.
+
       /bin/cp -R frontend/dist/. "$DEPLOYPATH"
